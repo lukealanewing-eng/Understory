@@ -575,7 +575,9 @@
       { const inn = !SPEC && dTo(player.x, player.z, HOLLOW) < 3.2; cam.dist += ((inn ? 3 : 6.4) - cam.dist) * Math.min(1, dt * 4); if (inn) { if (camWas === null) camWas = cam.pitch; if (cam.pitch < 1.05) cam.pitch += (1.05 - cam.pitch) * Math.min(1, dt * 4); } else if (camWas !== null) { cam.pitch = camWas; camWas = null; } }
       /* the snowcat: parked by day, on its round at night */
       if (catG) { const c = catNow(), y = heightAt(c[0], c[1]), night = S.st === 3; catG.position.set(c[0], y + (night ? Math.sin(t * 31) * .012 : 0), c[1]); catG.rotation.y = c[2]; catG.lights.forEach(l => l.material.color.setHex(night ? 0xfff2c0 : 0x77756a)); catG.beams.forEach(b => b.visible = night);
-        if (catLamp) { catLamp.position.set(c[0] + Math.sin(c[2]) * 7, y + 2.6, c[1] + Math.cos(c[2]) * 7); catLamp.userData.i = night ? 11 : 0; } catG.op.anim(dt, t, { speed: 0, hold: night ? 2 : 0 }); catG.thermos.visible = !night; catG.col.on = !night; }
+        if (catLamp) { catLamp.position.set(c[0] + Math.sin(c[2]) * 7, y + 2.6, c[1] + Math.cos(c[2]) * 7); catLamp.userData.i = night ? 11 : 0; } catG.op.anim(dt, t, { speed: 0, hold: night ? 2 : 0 }); catG.thermos.visible = !night; catG.col.on = !night;
+        /* the headlight fan is a flat sheet on a hillside: tilt it with the slope (in build) and lift it clear of the bumps */
+        if (night) { const a = catG.w.at(), y0 = heightAt(a[0], a[2]); let off = 0; for (const da of [-.36, 0, .36]) for (const d of [3, 7, 11, 14]) { const px = a[0] + Math.sin(a[3] + da) * d, pz = a[2] + Math.cos(a[3] + da) * d; off = Math.max(off, heightAt(px, pz) - (y0 - (pz - a[2]) * .151)); } catG.w.flat = y0 + off; } }
       if (judge) { judge.wake = Math.max(0, (judge.wake || 0) - dt); if (judge.c.doze > .7 && dTo(player.x, player.z, BENCH) < 30) { zT -= dt; if (zT <= 0) { zT = 1.6; const p = judge.g.position; puff(p.x + .25, p.y + 1.15, p.z + .35, .22, .55, .1, 1.9, 0xdfe8ff, .24); } } }
       for (const q of gallery) { q.st.talk = 0; q.st.look = Math.sin(t * .4 + q.ph) * .5; q.c.anim(dt, t + q.ph, q.st); }
       /* nobody playing Slip: she goes under the cage wire on her own */
@@ -708,7 +710,7 @@
         catG.thermos = group(mesh(cyl, 0x9aa4a8, 0, .2, 0, .09, .4, .09), mesh(cyl, 0xc8402c, 0, .43, 0, .095, .08, .095)); catG.thermos.position.set(1.55, 1.03, .9); catG.add(catG.thermos); catLamp = lamp(0, 0, 0, 0xfff0c0, 0, 24);
         const w = watcher({ at: () => { const c = catNow(); return [c[0] + Math.sin(c[2]) * 2.8, heightAt(c[0], c[1]), c[1] + Math.cos(c[2]) * 2.8, c[2]]; }, range: 14, fov: .5, rate: 1.25, dy: 7, when: () => S.st === 3,
           caught: () => fade(() => placePlayer(13.5, 12.5), () => say([N("The snowcat stops. A window slides open."), L('ed', pick(["Whoa. Hey, little guy. Go on. Shoo. Road's not for you.", "Huh. Thought I saw... nah. Go on, buddy. Git.", "You again? I'm working here. Go on. Go be nature somewhere."])), ME({ pika: "I have been SHOOED. I object to being shooed.", ermine: "My fault! I was above ground, like an amateur.", goat: "He called me 'buddy.' I would prefer not to be buddy." })])) });
-        w.m.rotation.x = .15; catG.col = addCol(-37.5, 17, 2.5);
+        w.m.rotation.x = .15; catG.w = w; catG.col = addCol(-37.5, 17, 2.5);
         ix({ id: 'thermos', at: [-39.4, 14.4], r: 3.4, label: 'Look', when: () => S.st !== 3 && !S.disc.includes('thermos'), act: () => discover('thermos'), col: 0x9fd0ff }); }
       /* the chairlift */
       { const x = LIFT.x, yb = heightAt(x, LIFT.z0), yt = heightAt(x, LIFT.z1); LIFT.y0 = yb + 5.5; LIFT.y1 = yt + 5.5; const tw = [];
