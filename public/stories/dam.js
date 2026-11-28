@@ -32,7 +32,7 @@
       return [h, 0];
     }
     const bank = 1.5 + n * 1.8 + sstep(44, 60, ax) * 1.4;
-    const xw = z < 3.2 ? -41.6 : z < 37 ? -33.8 : -33.8 + 5 * Math.sin((z - 37) * .05), xe = z < 25 ? 29 : 29 + 3.5 * Math.sin((z - 25) * .06);
+    const xw = z < 3.2 ? -41.6 : z < 37 ? -33.8 : -33.8 + 5 * Math.sin((z - 37) * .05), xe = z < 25 ? 29 : 31 + 15 * sstep(46, 27, z) + 3.5 * Math.sin((z - 25) * .06) * sstep(30, 50, z);
     const sh = lerp(2.2, 9, sstep(30, 52, z)), d = Math.min(x - xw, xe - x);
     const deep = lerp(-6.4, -3.7, sstep(6, 46, z)) + (n2 - .5) * 1.2 - 1.5 * sstep(11, 3, Math.abs(x + 15)) * sstep(46, 12, z);
     h = lerp(bank, deep, sstep(0, sh, d)) + wall;
@@ -62,7 +62,7 @@
   }
 
   /* places */
-  const HUMP = [33, 55], BAY = [-36.8, -.4], SENSOR = [-10, -3.2, 8.6], NOOK = [13.4, -7.2], HOOK = [9.36, 16.25, -5.7], BTN = [2.85, 17, -8.4], VENT = [3.1, 18.5, -8.4], LEDGE = [6, 16, -4.42];
+  const HUMP = [33, 55], BAY = [-36.8, -.4], SENSOR = [-10, -3.2, 8.6], NOOK = [13.4, -7.2], HOOK = [9.36, 16.25, -5.7], BTN = [2.85, 17, -8.4], VENT = [3.1, 18.5, -8.4], LEDGE = [6, 16, -4.2];
   const HUT = { x0: 2, x1: 10, z0: -9.6, z1: -4.8 }, WHEEL = [-44.8, CREST, -10.3], WINCH = [-40.8, 11, 34.3], SWITCH = [-44.2, 11, 35.2], DECOY = [40.2, 17.3, -8.8], SLIDE = [36.8, CREST, -6.2], MAST = [-55.6, 24, -1.6];
   const GRAVEL = [1, -88], OUT = [-53.6, 60.5], CAMP = [-53.6, 12.6], BOARD = [-30.6, 8.8], DESK = [5.8, -7.1], RAILP = [12.8, -11.9];
   const HOOKS = HOOK.map(v => v.toFixed(2)).join();
@@ -76,7 +76,7 @@
   function wayAt(s, depth) {
     s = clamp(s, 0, WAYL - .01); let i = 1; while (WAYD[i] < s) i++; const a = WAY[i - 1], b = WAY[i], k = (s - WAYD[i - 1]) / (WAYD[i] - WAYD[i - 1]);
     let y = (b[3] ? a[2] : b[2]) - depth, pitch = 0;
-    for (const j of [i - 1, i]) if (WAY[j][3]) { const ds = s - WAYD[j], lo = WAY[j - 1][2], hi = WAY[j][2]; if (Math.abs(ds) < 1.7) { const q = ds / 1.7; y = lerp(lo, hi, sstep(-1, 1, q)) - depth + 1.5 * (1 - q * q); pitch = -q * .95 + .25; } else if (ds >= 1.7 && j === i - 1) y = hi - depth; }
+    for (const j of [i - 1, i]) if (WAY[j][3]) { const ds = s - WAYD[j], lo = WAY[j - 1][2], hi = WAY[j][2]; if (Math.abs(ds) < 1.7) { const q = ds / 1.7; y = lerp(lo, hi, sstep(-1, 1, q)) - depth + 1.9 * (1 - q * q); pitch = -q * .95 + .25; } else if (ds >= 1.7 && j === i - 1) y = hi - depth; }
     return [lerp(a[0], b[0], k), y, lerp(a[1], b[1], k), Math.atan2(b[0] - a[0], b[1] - a[1]), pitch];
   }
   /* the guard's lap is a pure function of the shared clock: 14 s west along the crest, 14 s back, 14 s down the south stair with her phone.
@@ -91,7 +91,7 @@
   /* ---------------- the cast, built from the kit ---------------- */
   /* a salmon in her spawning colours: big head, big tired eyes, a determined brow. Used for Vera and (greyer, pinker) for Humphrey. */
   function mkSalmon(o) {
-    o = o || {}; const c = K.rig(.8), Z = o.s || .82, back = o.back || 0x6f7a3e, flank = o.flank || 0xc65a44, belly = o.belly || 0xf2dcc0, fin = o.fin || 0x9a4638, dk = K.mat(o.dark || 0x3a4226, { rim: 0 }); c.g.scale.setScalar(Z);
+    o = o || {}; const c = K.rig(.8), Z = o.s || .9, G = (col, g) => K.mat(col, { glow: g, rim: .55 }), back = G(o.back || 0x76823f, .16), flank = G(o.flank || 0xd0604a, .3), belly = G(o.belly || 0xf4dfc4, .22), fin = G(o.fin || 0xa84a3a, .26), dk = K.mat(o.dark || 0x3a4226, { rim: 0 }); c.g.scale.setScalar(Z);
     const body = c.body = K.grp(0, .42, 0), rear = K.grp(0, 0, -.3), stalk = K.grp(0, 0, -.44), tail = c.tail = K.grp(0, 0, -.26); c.root.add(body);
     body.add(K.ball(flank, 0, 0, .05, .27, .3, .44), K.ball(back, 0, .11, .03, .23, .22, .42), K.ball(belly, 0, -.12, .07, .21, .2, .36), rear);
     rear.add(K.ball(flank, 0, 0, -.2, .215, .25, .36), K.ball(back, 0, .09, -.2, .18, .19, .34), K.ball(belly, 0, -.1, -.18, .16, .16, .3), K.ball(fin, 0, .25, -.3, .02, .055, .08, -.4), K.ball(fin, 0, -.24, -.24, .025, .08, .11, .5), stalk);
@@ -125,10 +125,10 @@
   }
   /* a river otter on the quad kit: long, low, pale-bibbed, with a tool strap. On top of the kit's walk he gets a back-float, a dive, a carry and a slide. */
   function mkOtter() {
-    const R = .24, coat = 0x7c5437, c = K.quad({ h: 1.02, L: .8, R, leg: .17, legR: .075, head: .3, coat, belly: 0xd8bd97, bib: 0xecdcbc, muzzle: 0xf2e6cf, sock: 0x4d3122, nose: 0x2a1a14, ear: 'round', earS: .5, earOut: 0x6a452c, earIn: 0x4a2f20, tail: 'ring', tailCol: coat, tailTip: 0x744d32, eye: .074, snout: .15, stride: .78, sit: 1, tongue: 1, gait: 1.25, blush: 0xf5a590 });
+    const R = .24, coat = K.mat(0x87603f, { glow: .12 }), c = K.quad({ h: 1.02, L: .8, R, leg: .17, legR: .075, head: .3, coat, belly: K.mat(0xdcc29c, { glow: .14 }), bib: K.mat(0xf0e0c0, { glow: .16 }), muzzle: K.mat(0xf4e8d2, { glow: .16 }), sock: K.mat(0x573828, { glow: .1 }), nose: 0x2a1a14, ear: 'round', earS: .5, earOut: 0x6a452c, earIn: 0x4a2f20, tail: 'ring', tailCol: coat, tailTip: coat, eye: .074, snout: .15, stride: .78, sit: 1, tongue: 1, gait: 1.25, blush: 0xf5a590 });
     const body = c.body, head = c.head, Lg = c.legs, by = R * .78, zf = .8 * .76, hy = head.position.y, hip = body.position.y;
-    c.tailSeg.forEach((g, i) => { const r = R * [.5, .44, .37, .3, .23, .15][i]; g.children[0].scale.set(r, r * .78, r * 1.7); if (i) g.position.z = -R * .52; }); c.tail.rotation.x = -.16;
-    for (const s of [-1, 1]) head.add(K.limb(0xf6eedd, .008, .2, s * .11, -.1, .29, -.25, 0, s * 1.25), K.limb(0xf6eedd, .007, .17, s * .1, -.14, .28, -.1, 0, s * 1.0), K.limb(0xf6eedd, .006, .13, s * .05, .17, .2, -.5, 0, s * 2.3));
+    c.tailSeg.forEach((g, i) => { const r = R * [.52, .47, .41, .34, .27, .19][i]; g.children[0].scale.set(r, r * .8, .09 + r * .9); if (i) g.position.z = -R * .42; }); c.tail.rotation.x = -.16;
+    { const wm = K.mat(0xfbf6ea, { rim: 0, glow: .3 }); for (const s of [-1, 1]) head.add(K.limb(wm, .005, .2, s * .11, -.1, .29, -.25, 0, s * 1.3), K.limb(wm, .005, .17, s * .1, -.14, .28, -.05, 0, s * 1.0), K.limb(wm, .004, .14, s * .1, -.07, .28, -.5, 0, s * 1.65)); }
     const strap = K.part(new THREE.TorusGeometry(R * 1.0, .024, 6, 20), K.mat(0x3f4a3a, { rim: .2 }), 0, by, zf * .6, 1, 1.03, 1, .35, 0, 0); body.add(strap, K.ball(0x8a6a3a, R * .78, by + .09, zf * .52, .07, .075, .06), K.ball(K.mat(0xe8c15a, { rim: .3 }), R * .9, by + .1, zf * .52, .02, .02, .02));
     const base = c.anim; let backK = 0, diveK = 0, holdK = 0, rideK = 0;
     c.anim = (dt, t, st) => {
@@ -147,12 +147,12 @@
   }
   /* a cliff swallow: navy cap, rust cheeks, and the pale forehead patch every cliff swallow wears like a headlamp */
   function mkSwallow() {
-    const c = K.rig(.62), navy = 0x2f3f74, rust = 0xc9643c, cream = 0xf7ecd6, buff = 0xeab77c, dk = 0x1e2648, Z = 1.15; c.g.scale.setScalar(Z);
+    const c = K.rig(.62), navy = K.mat(0x30437f, { glow: .2, rim: .7 }), rust = K.mat(0xcf683e, { glow: .22 }), cream = K.mat(0xf7ecd6, { glow: .2 }), buff = K.mat(0xeab77c, { glow: .2 }), dk = K.mat(0x232d5a, { glow: .25, rim: .6 }), Z = 1.15; c.g.scale.setScalar(Z);
     const body = c.body = K.grp(0, .25, 0); c.root.add(body);
     body.add(K.ball(navy, 0, .02, -.05, .165, .155, .235), K.ball(cream, 0, -.04, .03, .15, .14, .2), K.ball(buff, 0, .07, -.2, .1, .08, .1));
     const head = c.head = K.grp(0, .2, .12); body.add(head);
     head.add(K.ball(navy, 0, .03, -.02, .19, .175, .185), K.ball(rust, 0, -.045, .03, .178, .135, .165), K.ball(cream, 0, .085, .135, .085, .05, .055), K.ball(dk, 0, -.13, .09, .075, .04, .06));
-    head.add(K.cone(0x2a2a30, 0, -.015, .205, .042, .09, .034, Math.PI / 2)); const jaw = K.grp(0, -.03, .17, K.cone(0x3a3a40, 0, 0, .03, .034, .07, .02, Math.PI / 2)); head.add(jaw);
+    head.add(K.cone(0x2b2a32, 0, -.012, .21, .05, .11, .04, Math.PI / 2)); const jaw = K.grp(0, -.032, .17, K.cone(0x45424c, 0, 0, .035, .04, .08, .022, Math.PI / 2)); head.add(jaw);
     K.eyes(c, head, .105, .02, .125, .066, { splay: .58 }); K.blush(head, .15, -.05, .1, .042, 0xffa08a);
     c.wings = [-1, 1].map(s => { const w = K.grp(s * .13, .08, -.02), tip = K.grp(s * .22, 0, -.02, K.ball(dk, s * .13, 0, -.05, .15, .016, .06, 0, s * .25)); w.add(K.ball(navy, s * .12, 0, -.03, .14, .024, .1), K.ball(buff, s * .1, -.012, -.01, .09, .014, .06), tip); w.userData = { s, tip }; body.add(w); return w; });
     const tail = K.grp(0, .03, -.25); c.tailF = [-1, 1].map(s => { const f = K.grp(0, 0, 0, K.ball(dk, s * .025, 0, -.12, .034, .012, .14)); tail.add(f); return f; }); body.add(tail);
@@ -176,8 +176,9 @@
      S.js is how far the job has got (0 idle, 1 alarm rung, 2 key lifted, 3 gate up, 4 valve open: the run). S.jx is when that step landed,
      and each next step has WIN[js] seconds or the operator comes back and everything resets. Flags stay for good: 'planned', 'run', 'done'. */
   const WIN = [0, 30, 60, 50, 150], HOP = 5.5;
-  let guard, opN, hum, opW, guardW, camW, keyC, gateM, headM, stoplogB, headB, school, schoolD = [], paddle, camHead, hutRoof, beams = [], falls = [], poolW = [], alarmL = [], wheelM, winchM, counterTx, boomM, chuteM, opTorch, gPhone, wasUp = true, lastWet = null, dryT = 0;
-  const gp = { x: -1, y: CREST, z: -8.8, yaw: 0, see: 0, out: 0, gx: 0 };
+  let guard, opN, hum, opW, guardW, camW, keyC, hutCamB, gateM, headM, stoplogB, headB, school, schoolD = [], paddle, camHead, hutRoof, beams = [], falls = [], poolW = [], alarmL = [], wheelM, winchM, counterTx, boomM, chuteM, opTorch, gPhone, wasUp = true, lastWet = null, dryT = 0;
+  const gp = { x: -1, y: CREST, z: -8.8, yaw: 0, see: 0, out: 0, gx: 0 }, camBx = [];
+  const PRECT = { 1: [-40, -33.6, 4.8, 12.8], 2: [-40, -33.6, 14.4, 22.4], 3: [-40, -33.6, 24, 32], 4: [-48, -41.6, 24, 32], 5: [-48, -41.6, 14.4, 22.4], 6: [-48, -41.6, DZ0, 12.8], 7: [-40, -33.6, DZ1, 3.2] };
   const left = () => S.st === 1 && S.js > 0 ? Math.max(0, WIN[S.js] - (now() - S.jx)) : 0;
   const secs = () => `${Math.ceil(left())} s`;
   const gateUp = () => flag('run') || (S.st === 1 && (S.js === 3 || (S.js === 4 && held('winch') && held('decoy'))));
@@ -317,7 +318,7 @@
   D.finale = () => [
     N("The top of the lake goes shallow and quick and turns back into a river. Here the water runs over a bar of clean gravel, every stone the size of an egg. It is not much to look at. It was never meant to be looked at."),
     L('salmon', "There. That bar. Third riffle, under the alder. I was the size of an eyelash here."),
-    { if: () => !(MY.char === 'otter'), then: [N("Far behind and far below, something brown goes down the spillway on its back, very fast, with its arms up."), L('otter', "RULE NINE! NEVER LEAVE THE WAY YOU CAME IN!")], else: [L('otter', "Rule nine: never leave the way you came in. There's a spillway back there with my name on it. In a minute.")] },
+    { if: () => !isPlayed('otter'), then: [N("Far behind and far below, something brown goes down the spillway on its back, very fast, with its arms up."), L('otter', "RULE NINE! NEVER LEAVE THE WAY YOU CAME IN!")], else: [L('otter', "Rule nine: never leave the way you came in. There's a spillway back there with my name on it. In a minute.")] },
     L('swallow', "Status. Guard: back on her lap. Operator: second thermos. Nobody upstairs saw a thing. It's in the log."),
     L('hum', "Fourth time up. Best one yet. Don't tell the third time."),
     L('salmon', "I don't do speeches. I've got one more job, and after that I'm scenery."),
@@ -355,14 +356,14 @@
     draw();
     $('#planGo').onclick = () => { const bad = planFault(ord, crew), el = $('#planSay'); if (flag('planned')) return;
       if (!bad) { sfx.ok(); setFlag('planned'); el.innerHTML = '<b>Fitz:</b> “...That’s it. That’s the one. Nobody touch it.”'; setTimeout(() => { closeSheet(true); say(D.briefing); }, 900); }
-      else { tries++; sfx.bad(); el.innerHTML = `<b>Fitz:</b> “${tries === 1 ? 'Bold. Wrong, but bold. ' : ''}${bad}”`; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } };
+      else { tries++; sfx.bad(); el.innerHTML = `<b>Fitz:</b> “${tries === 1 ? 'Bold. Wrong, but bold. ' : ''}${bad}”`; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } el.scrollIntoView({ block: 'nearest' }); };
   }
 
   /* where a tag-along stands at each point of the story: [x, z, yaw, y] */
   const palPost = (k) => {
     const st = S ? S.st : 0, js = S ? S.js : 0;
-    if (k === 'salmon') return st === 1 ? (js ? [BAY[0], BAY[1], 0, -1.3] : [-13, 27, 3.3, -2.3]) : st >= 2 ? [GRAVEL[0], GRAVEL[1] + 2.5, 3.1, 11.12] : [28, 58.5, 2.2, -1.3];
-    if (k === 'otter') return st === 1 ? (js <= 1 ? [NOOK[0], NOOK[1], -1.6, CREST] : js === 2 ? [SWITCH[0] + 1.2, SWITCH[2] - .5, 2.2, 11] : js === 3 ? [WHEEL[0], WHEEL[2], 0, CREST] : [WINCH[0], WINCH[2], 3.1, 11]) : st >= 2 && !flag('done') ? [SLIDE[0] + 3.4, SLIDE[2] - 1.6, -1.2, CREST] : [35.5, 60.5, 3.6];
+    if (k === 'salmon') return st === 1 ? (js ? [BAY[0], BAY[1], 0, -.66] : [-13, 27, 3.3, -.7]) : st >= 2 ? [GRAVEL[0], GRAVEL[1] + 2.5, 3.1, 11.2] : [28, 58.5, 2.2, -.66];
+    if (k === 'otter') return st === 1 ? (js <= 1 ? [NOOK[0], NOOK[1], -1.6, CREST] : js === 2 ? [SWITCH[0] + 1.2, SWITCH[2] - .5, 2.2, 11] : js === 3 ? [WHEEL[0], WHEEL[2], 0, CREST] : [WINCH[0], WINCH[2], 3.1, 11]) : st >= 2 && !flag('done') ? [SLIDE[0] + 3.4, SLIDE[2] - 1.6, -1.2, CREST] : [33.8, 58.9, 3.6];
     return st === 1 ? (js < 4 ? [BTN[0], BTN[2], 1.6, BTN[1]] : [DECOY[0], DECOY[2], -1.6, DECOY[1]]) : st >= 2 ? [GRAVEL[0] - 6.2, GRAVEL[1] + 3.4, 1.9, 13.25] : [36.3, 54.5, 3.5, 1.22];
   };
   const scentLine = () => { const x = player.x, z = player.z, k = poolAt(x, z), to = (p) => dirName(p[0] - x, p[1] - z);
@@ -376,7 +377,7 @@
   U.level({
     id: 'dam', title: 'The Run', tag: 'Nine hundred miles upstream there is a wall. Tonight, three professionals are going through it.', order: ['salmon', 'otter', 'swallow'], D, noOrders: true,
     chars: {
-      salmon: { name: 'Vera', role: 'The package', blurb: 'Chinook hen, nine hundred miles in and on a strictly one-way trip. Swims up currents that push everyone else back, and leaps weirs. Helpless on land.', pitch: 165, skills: ['leap', 'current', 'scent'], make: () => mkSalmon(), speed: .9, jump: 4, swim: 12, diveSp: 12, dive: true, fish: true, leap: 10.5, draft: .45, r: .5, eye: .5, cam: 1.08, home: () => palPost('salmon'),
+      salmon: { name: 'Vera', role: 'The package', blurb: 'Chinook hen, nine hundred miles in and on a strictly one-way trip. Swims up currents that push everyone else back, and leaps weirs. Helpless on land.', pitch: 165, skills: ['leap', 'current', 'scent'], make: () => mkSalmon(), speed: .9, jump: 4, swim: 12, diveSp: 12, dive: true, fish: true, leap: 10.5, draft: .45, r: .5, eye: .5, cam: .98, home: () => palPost('salmon'),
         sense: { k: 'scent', name: 'Home-scent', sfx: 'glub', col: 0xffb6a0, far: 'Something on the bottom smells wrong, to the', none: ["Nothing. Water with no address."] }, tip: 'Push forward and look where you want to swim. To clear a weir: go deep, then swim up hard holding the up arrow, and burst out over it.', barks: ["Nine hundred miles.", "I'm not lost. I'm blocked.", "I've had a seal on me. This is paperwork.", "Don't wait up."] },
       otter: { name: 'Fitz', role: 'The hands', blurb: 'River otter, safecracker, con artist. To him all of this is play. Works anything with a handle, carries what needs carrying, and never takes the stairs down.', pitch: 430, skills: ['paws', 'slide', 'whisk'], make: () => mkOtter(), speed: 7.4, swim: 9.5, diveSp: 9.5, jump: 7.6, jumpWater: 6.5, dive: true, draft: .42, eye: .72, cam: .96, home: () => palPost('otter'), floatHome: true,
         sense: { k: 'whisk', name: 'Whiskers', sfx: 'feel', col: 0xffe2a0, far: 'Something with a catch on it, to the', none: ["Nothing to open. A tragedy.", "No handles. Just river. Lovely, useless river.", "Rule eight: if it has no latch, it isn't hiding anything."] }, tip: 'In deep water, the down arrow dives. On land you carry things over your head, slowly. The torch is not your friend.', barks: ["Rule six: if it's bolted down, it's a puzzle.", "I'm not casing it. I'm admiring it. Closely.", "Ooh. Handle.", "Nobody panic till I say. ...Nobody panic."] },
@@ -385,11 +386,11 @@
     },
     who: { hum: { name: 'Humphrey', pitch: 118 }, op: { name: 'The operator', pitch: 190 }, guard: { name: 'The guard', pitch: 340 } },
     state: () => ({ js: 0, jx: 0, vt: 0, vp: 0, vx: 0, rt: 0, fails: 0 }),
-    rand(seed) { const r = mulberry(seed), ri = (n) => Math.floor(r() * n); return { n: [386, 412, 431, 398][ri(4)], wo: '#' + (4400 + ri(500)), d1: ['April 9', 'April 14', 'April 22'][ri(3)], d2: ['June 3', 'June 17', 'July 1'][ri(3)], ep: 400 + ri(60), boss: ['MGMT', 'D.K., PLANT MGR', 'HEAD OFFICE'][ri(3)] }; },
-    env: { waterY: waterAt, caustics: .5, ceil: 62, spawn: (i) => MY.char === 'salmon' ? [28 - i * 1.5, 58.5, -1.25] : MY.char === 'swallow' ? [45.8, 58.4 + i * 1.2] : [35.5 + i * 1.5, 60.5], camYaw: .5, bound: { r: 108, x: 0, z: -6 }, edge: 'Past here it’s just more river. The job is back at the dam.',
+    rand(seed) { const r = mulberry(seed), ri = (n) => Math.floor(r() * n); return { wo: '#' + (4400 + ri(500)), d1: ['April 9', 'April 14', 'April 22'][ri(3)], d2: ['June 3', 'June 17', 'July 1'][ri(3)], ep: 400 + ri(60), boss: ['MGMT', 'D.K., PLANT MGR', 'HEAD OFFICE'][ri(3)] }; },
+    env: { waterY: waterAt, caustics: .5, ceil: 62, spawn: (i) => MY.char === 'salmon' ? [28 - i * 1.5, 58.5, -.5] : MY.char === 'swallow' ? [45.8, 58.4 + i * 1.2] : [33.8 + i * 1.4, 58.9], camYaw: .5, bound: { r: 108, x: 0, z: -6 }, edge: 'Past here it’s just more river. The job is back at the dam.',
       under: { fog: 0x2f6a62, fd: .04, hemS: 0xa8ecd8, hemG: 0x35554a, sun: .85, bloom: .95, grade: [.85, 1.03, 1] }, motes: { n: 150, col: 0xffd890, size: .17, op: .6, rise: -.2, night: 0xcfe0ff }, umotes: { col: 0xcfe8d8, size: .09, op: .5, rise: .1 } },
     moods: {
-      dusk: { top: 0x3b4680, hor: 0xf2a676, sunC: 0xffb480, sunI: 1.02, hemS: 0xcbb8d8, hemG: 0x5e5246, hemI: .95, fog: 0xb08f8c, fd: .0056, dir: [-.42, .26, .87], stars: .25, cloud: .5, cl: 0xe0a08c, bloom: .85, grade: [1.05, .99, .97], lamps: .6 },
+      dusk: { top: 0x3b4680, hor: 0xf2a676, sunC: 0xffb480, sunI: 1.02, hemS: 0xcbb8d8, hemG: 0x86705e, hemI: 1.06, fog: 0xb08f8c, fd: .0056, dir: [.44, .25, .86], stars: .25, cloud: .5, cl: 0xe0a08c, bloom: .85, grade: [1.05, .99, .97], lamps: .6 },
       night: { top: 0x0c1533, hor: 0x2a3b66, sunC: 0xaec4ff, sunI: .62, hemS: 0x8799d2, hemG: 0x2e3446, hemI: 1.0, fog: 0x1b2743, fd: .0062, dir: [.34, .66, .6], stars: 1, cloud: .3, cl: 0x2c3c64, bloom: 1.15, grade: [.96, 1, 1.12], lamps: 1 },
       dawn: { top: 0x6189c4, hor: 0xffcba4, sunC: 0xffd4a6, sunI: 1.1, hemS: 0xffe6d4, hemG: 0x6c6a52, hemI: .92, fog: 0xf0cbb4, fd: .0052, dir: [.72, .3, -.34], stars: 0, cloud: .55, cl: 0xffe2d2, bloom: .7, grade: [1.04, 1, .95], lamps: .2 }
     },
@@ -441,7 +442,7 @@
       }
       if (st === 1) { const js = S.js, vera = isPlayed('salmon');
         if (!js) return me === 'salmon' ? { t: 'The flow paddle, up the outflow. Ram it when the others are set', at: [SENSOR[0], SENSOR[2], SENSOR[1]] } : me === 'otter' ? { t: vera ? 'The nook east of the control room. Mind the torch' : 'The nook east of the control room, then give the signal', at: [NOOK[0], NOOK[1], CREST] } : { t: vera ? 'The vent on the control-room roof' : 'Signal from the nook by the control room, then the roof vent', at: vera ? [VENT[0], VENT[2], VENT[1]] : [NOOK[0], NOOK[1], CREST] };
-        if (me === 'salmon') return js < 4 ? { t: `The ladder mouth. Water is coming · ${secs()}`, at: [BAY[0], BAY[1], -1] } : { t: gateUp() ? `Up the ladder! Pool ${Math.min(6, Math.max(0, poolAt(player.x, player.z) % 7))} of 6 · ${secs()}` : `The gate has slipped. Hold on · ${secs()}`, at: [WAY[17][0], WAY[17][1], 11] };
+        if (me === 'salmon') return js < 4 ? { t: `The ladder mouth. Water is coming · ${secs()}`, at: [BAY[0], BAY[1], -1] } : (() => { const k = poolAt(player.x, player.z) % 7; return !k ? { t: `To the ladder mouth, and up · ${secs()}`, at: [BAY[0], BAY[1], -1] } : { t: gateUp() ? `Up the ladder! Pool ${k} of 6 · ${secs()}` : `The gate has slipped. Hold on · ${secs()}`, at: [WAY[17][0], WAY[17][1], 11] }; })();
         if (me === 'otter') return js === 1 ? { t: `Lift the key off its hook · ${secs()}`, at: [HOOK[0], HOOK[2], CREST] } : js === 2 ? (holding('key') ? { t: `Key to the switch on the ladder deck · ${secs()}`, at: [SWITCH[0], SWITCH[2], 11] } : { t: `Pick the key back up · ${secs()}`, at: [carryAt('key')[0], carryAt('key')[2], carryAt('key')[1]] }) : js === 3 ? { t: `The valve wheel on the top deck · ${secs()}`, at: [WHEEL[0], WHEEL[2], CREST] } : { t: `Hold the winch · ${secs()}`, at: [WINCH[0], WINCH[2], 11] };
         return js < 4 ? { t: `${js === 3 ? 'Hold the permit button' : 'Onto the permit button, through the roof vent'} · ${secs()}`, at: [BTN[0], BTN[2], BTN[1]] } : { t: `Keep the guard busy: the far east end · ${secs()}`, at: [DECOY[0], DECOY[2], DECOY[1]] };
       }
@@ -460,7 +461,7 @@
         if (MY.char === 'salmon' && !SPEC && poolAt(player.x, player.z) >= 4 && poolAt(player.x, player.z) <= 6) fade(() => { placePlayer(BAY[0], BAY[1], -1.4); lastWet = null; }, () => bubble("Washed out with the bathwater. Fine. Again.", player.g)); }
       if (o.t === 's' && o.k === 'vp' && o.v > 0 && S.js === 4) { sfx.splash(); toast(`<b>Vera</b> clears weir ${o.v}. ${['“One.”', '“Two. I’ve had worse stairs. I haven’t, but I’ve said it now.”', '“Three. Hold that gate.”', 'Through gate three and round the turn. “Four.”', '“Five. Nobody say anything encouraging.”', '“Six.”'][o.v - 1]}`, 5000); }
       if (o.t === 'f' && o.k === 'run') say(D.runDone());
-      if (o.t === 'f' && o.k === 'done' && !local) { say(D.farewell); setTimeout(() => showCards(LV.cards.outro), 400); }
+      if (o.t === 'f' && o.k === 'done' && !local) say(D.farewell.concat([{ do: () => showCards(LV.cards.outro) }]));
     },
     onSense(k) {
       if (k === 'scout') { if (S.st <= 1) toast(`<b>Dash:</b> “${guardCall()}”`, 4200); else bubble("Clear. All of it. I could get used to that.", player.g); return true; }
@@ -468,20 +469,20 @@
       const m = MECH.find(q => Math.hypot(player.x - q[0], player.z - q[1]) < 4.5 && Math.abs(player.y - q[2]) < 3); if (m) { toast(m[3], 7000); return true; }
     },
     hidden(w) { if (w === opW) return !(inHut(player) && player.y < 16.5); if (w === guardW) return inHut(player) || player.x > 10.2 || player.y < 13.4; return false; },
-    speedMul() { if (MY.char !== 'salmon' || player.mode !== 'land') return 1; if (player.air) return 10; const wy = waterAt(player.x, player.z); return wy > -1e8 && player.y < wy + .4 ? 4 : 1; },
+    speedMul() { if (MY.char !== 'salmon' || player.mode !== 'land') return 1; if (player.air) return 13; const k = poolAt(player.x, player.z), wy = waterAt(player.x, player.z); return k && k < 7 ? 5 : wy > -1e8 && player.y < wy + .4 ? 4 : 1; },      /* a fish in the air keeps her speed; on a wet sill she can flop; on dry land she is going nowhere */
     force(p, mode) {
       const wy = waterAt(p.x, p.z), wet = mode === 'float' || mode === 'dive';
       if (mode === 'land' && inChute(p.x, p.z) && p.y < chuteY(p.z) + .5 && p.y > wy + .1) return [0, 0, 10.5];                 /* wet concrete: nobody walks up the spillway */
       if (wet && wy === TAIL && p.x > -27 && p.x < -3 && p.z > 6.4 && p.z < 42) { const v = 10.6 * (1 - sstep(8, 40, p.z)); return [(p.x + 15) * .02 * v, 0, v]; }      /* the tailrace */
-      const k = poolAt(p.x, p.z); if (k >= 1 && k <= 6 && valveOpen() && (wet || (mode === 'land' && p.air)) && p.y < wy + 2.6) { const v = S.st === 1 && S.js === 4 && !gateUp() ? 15 : 2.2; return k <= 3 ? [0, 0, -v] : k === 4 && p.z > 25.2 ? [v * .8, 0, v * .3] : [0, 0, v]; }
+      const k = poolAt(p.x, p.z), surge = S.st === 1 && S.js === 4 && !gateUp(); if (k >= 1 && k <= 6 && valveOpen() && (wet || (surge && mode === 'land')) && p.y < wy + 2.6) { const v = surge ? 16 : 2.2; return k === 3 && p.z > 25.2 ? [v * .7, 0, -v * .3] : k <= 3 ? [0, 0, -v] : k === 4 && p.z > 25.2 ? [v * .8, 0, v * .3] : [0, 0, v]; }
       return null;
     },
     sync() {
       /* stages follow flags, never a finished conversation */
       if (flag('planned') && S.st < 1) stage(1); if (flag('run') && S.st < 2) stage(2);
       for (const k of LV.order) { const n = NPCS['pal_' + k]; if (!n || !n.g.visible || !n.home || (k === 'salmon' && S.st === 1 && S.js === 4)) continue; const [x, z, yaw, y] = n.home, g = n.g.position;
-        if (Math.hypot(g.x - x, g.z - z) > 3 || (y !== undefined && Math.abs(g.y - y) > 1.5)) { npcMove(n, x, z, y !== undefined ? y : Math.max(heightAt(x, z), waterAt(x, z) - (n.o.float || 0))); n.goto = null; n.g.rotation.y = yaw || 0; n.g.rotation.x = 0; } }
-      if (hum) { const up = flag('done'); if (up !== !!hum.up) { hum.up = up; if (up) npcMove(hum, GRAVEL[0] + 5, GRAVEL[1] + 6, 11.15); else npcMove(hum, HUMP[0], HUMP[1], -1.5); } }
+        const ty = y !== undefined ? y : Math.max(heightAt(x, z), waterAt(x, z) - (n.o.float || 0)); if (Math.hypot(g.x - x, g.z - z) > 3 || Math.abs(g.y - ty) > .5) { npcMove(n, x, z, ty); n.goto = null; n.g.rotation.y = yaw || 0; n.g.rotation.x = 0; } }
+      if (hum) { const up = flag('done'); if (up !== !!hum.up) { hum.up = up; if (up) npcMove(hum, GRAVEL[0] + 5, GRAVEL[1] + 6, 11.2); else npcMove(hum, HUMP[0], HUMP[1], -.74); } }
       if (stoplogB) { stoplogB.on = !gateUp(); headB.on = !valveOpen(); }
     },
     tick(dt, t) {
@@ -491,8 +492,8 @@
       /* the two gates, and the things that move them */
       stoplogB.on = !up; headB.on = !vo; const gy = gateM.position.y; gateM.position.y += ((up ? 3.3 : 0) - gy) * q; headM.position.y += ((vo ? 3.4 : 0) - headM.position.y) * q; winchM.rotation.x += (gateM.position.y - gy) * 6; if (vo && S.vt && tm - S.vt < 10) wheelM.rotation.y += dt * 5;
       if (S.st === 1 && S.js === 4 && up !== wasUp) { wasUp = up; if (!up) { sfx.clank(); toast(`<b>The gate is slipping</b> and the ladder is flushing backward. It needs ${[!held('winch') && 'Fitz on the winch', !held('decoy') && 'Dash keeping the guard at the far end'].filter(Boolean).join(', and ')}.`, 7000); } else toast('The gate is up. <b>Go.</b>', 4000); }
-      const flow = vo && fillOf(4) > .95; for (const f of falls) { f.m.visible = vo && fillOf(Math.max(4, f.k)) > .9; if (f.m.visible) f.m.material.opacity = .5 + Math.sin(t * 9 + f.k) * .12; }
-      poolW.forEach((w, i) => { if (i < 3) w.u.murk.value += ((flow ? .04 : .6) - w.u.murk.value) * Math.min(1, dt * .5); w.u.flow.value.y = flow ? (i < 3 ? -1.5 : 1.5) : 0; });
+      const flow = vo && fillOf(4) > .95; for (const f of falls) { f.m.visible = vo && fillOf(Math.max(4, f.k)) > .9; if (f.m.visible) f.m.material.opacity = .34 + Math.sin(t * 9 + f.k) * .1; }
+      poolW.forEach((w, i) => { if (i < 3) w.u.murk.value += ((flow ? .04 : .6) - w.u.murk.value) * Math.min(1, dt * .5); w.u.flow.value.y = flow ? (i < 3 ? -1.5 : 1.5) : 0; w.m.userData.y0 = w.m.position.y; });
       /* the guard: her lap comes off the shared clock; a decoy at the east end pulls her off it */
       { const p = guardAt(tm), lure = S.st === 1 && S.js === 4 && held('decoy'); let x = p[0], y = p[1], z = p[2], yaw = p[3], see = p[4], mv = p[5], ph = p[6];
         if (lure && (gp.out || see)) { if (!gp.out) { gp.out = 1; gp.gx = x; } const d = 36.5 - gp.gx; gp.gx += clamp(d, -dt * 5.5, dt * 5.5); mv = Math.abs(d) > .1 ? 1 : 0; x = gp.gx; y = CREST; z = lerp(-8.8, -11.3, sstep(-4, 1, x)); yaw = mv ? Math.PI / 2 : Math.atan2(DECOY[0] - x, DECOY[2] - z); see = 0; ph = 0; }
@@ -503,22 +504,24 @@
       for (const m of alarmL) m.visible = opOut() && (t * 2.2 % 1) < .5; paddle.rotation.x += ((opOut() ? 1.15 : 0) + Math.sin(t * 9) * .04 - paddle.rotation.x) * q;
       /* Vera as a tag-along climbs on the shared count: S.vp pools done, S.vx when this hop began. She rests, then goes. */
       { const n = NPCS.pal_salmon; if (n && n.g.visible) { if (S.st === 1 && S.js === 4) { const fr = S.vx ? clamp((tm - S.vx) / HOP, 0, 1) : 0, tgt = S.vp >= 6 ? lerp(POOLD[6], WAYD[17], fr) : lerp(POOLD[S.vp], POOLD[S.vp + 1], sstep(.5, 1, fr));
-            n.vs = n.vs === undefined ? tgt : n.vs + clamp(tgt - n.vs, -dt * 9, dt * 9); const p = wayAt(n.vs, .78); n.goto = null; npcMove(n, p[0], p[2], p[1]); n.g.rotation.y = p[3]; n.g.rotation.x = -p[4]; n.arc = p[4]; n.mv = Math.abs(tgt - n.vs) > .05; }
+            n.vs = n.vs === undefined ? tgt : n.vs + clamp(tgt - n.vs, -dt * 9, dt * 9); const p = wayAt(n.vs, .5); n.goto = null; npcMove(n, p[0], p[2], p[1]); n.g.rotation.y = p[3]; n.g.rotation.x = -p[4]; n.arc = p[4]; n.mv = Math.abs(tgt - n.vs) > .05; }
           else if (n.vs !== undefined) { n.vs = undefined; n.arc = 0; n.mv = false; n.g.rotation.x = 0; }
           if (!n.tick) n.tick = (dt, t, st) => { if (n.vs !== undefined) { st.speed = n.mv ? 7 : .6; st.air = Math.abs(n.arc || 0) > .02 && n.mv; st.vy = (n.arc || 0) * 9; } }; } }
-      tickSchool(t, tm);
       /* a fish out of water gets about three seconds of dignity */
       if (MY.char === 'salmon' && !SPEC && started) { if (player.mode === 'dive') { lastWet = [player.x, player.y, player.z]; dryT = 0; } else if (player.mode === 'land' && !player.air && !busy && !paused()) { dryT += dt; if (dryT > 2.8) { dryT = 0; let w = lastWet; if (!w || waterAt(w[0], w[2]) - heightAt(w[0], w[2]) < .9) w = [BAY[0], -1.3, BAY[1]]; fade(() => placePlayer(w[0], w[2], w[1]), () => bubble(pick(["We don't speak of that.", "Nine hundred miles, and I beach myself on a staircase.", "Nobody saw. Dash saw. Dash sees everything."]), player.g)); } } }
       /* dressing */
-      hutRoof.visible = !started || !inHut(player); camHead.rotation.y = Math.sin(tm * TAU / 7) * .85; boomM.position.y = Math.sin(t * 1.3) * .04; chuteM.material.map.offset.y = (t * .9) % 1;
+      hutRoof.visible = !started || !inHut(player); hutCamB.on = !inHut(player); camHead.rotation.y = Math.sin(tm * TAU / 7) * .85; boomM.position.y = Math.sin(t * 1.3) * .04; chuteM.material.map.offset.y = (t * .9) % 1;
       opTorch.visible = opN.out && !opN.goto && moodNow.lamps > .3; for (const b of beams) { b.m.visible = moodNow.lamps > .25; b.m.material.uniforms.op.value = b.op * moodNow.lamps; }
-      if (Math.random() < dt * 8) puff(rr(-23, -7), .25, rr(6.8, 11), rr(-.3, .3), rr(.5, 1.3), rr(1.2, 2.6), rr(.9, 1.7), 0xdfeeee, rr(1.3, 2.4));
-      if (Math.random() < dt * 4) puff(rr(31, 43), .3, rr(21, 24.5), rr(-.4, .4), rr(.6, 1.4), rr(.4, 1.4), rr(.8, 1.4), 0xe6f2f2, rr(1, 1.9));
+      if (Math.random() < dt * 8) puff(rr(-23, -7), .25, rr(6.8, 11), rr(-.3, .3), rr(.5, 1.3), rr(1.2, 2.6), rr(.9, 1.7), 0x6f8890, rr(1.4, 2.6));
+      if (Math.random() < dt * 4) puff(rr(31, 43), .3, rr(21, 24.5), rr(-.4, .4), rr(.6, 1.4), rr(.4, 1.4), rr(.8, 1.4), 0x74909a, rr(1.1, 2));
       if (flow && Math.random() < dt * 7) { const f = pick(falls); puff(f.m.position.x + rr(-1.5, 1.5), f.m.position.y - .7, f.m.position.z + rr(-1.5, 1.5), rr(-.3, .3), rr(.5, 1.2), rr(-.3, .3), .8, 0xf2ffff, rr(.5, 1)); }
-      const pk = poolAt(player.x, player.z); CAUS.value.w = pk >= 1 && pk <= 6 ? 1.4 : .24;
+      const pk = poolAt(player.x, player.z), pr = PRECT[pk], ptop = pk === 7 ? 4.5 : LEV[pk] + 3; CAUS.value.w = pk >= 1 && pk <= 6 ? 1.4 : .24;
+      if (pr && player.y < ptop - .3 && !player.flying) { const [x0, x1, z0, z1] = pr, W = 9, put = (b, a, c, d, e) => { b.x0 = a; b.x1 = c; b.z0 = d; b.z1 = e; b.top = ptop; b.on = true; }; put(camBx[0], x0 - W, x1 + W, z0 - W, z0); put(camBx[1], x0 - W, x1 + W, z1, z1 + W); put(camBx[2], x0 - W, x0, z0, z1); put(camBx[3], x1, x1 + W, z0, z1); if (pk === 7) camBx[3].on = false; }
+      else for (const b of camBx) b.on = false;
     },
     build() {
       terrain({ size: 256, n: 160, height: (x, z) => land(x, z)[0], color: gCol });
+      { const sp = sfx.splash; let last = 0; sfx.splash = () => { const n = performance.now(); if (n - last > 220) { last = n; sp(); } }; }      /* a fish holding 'up' at the surface is un-dived and re-dived by the engine every frame, splash and all: space the sound out */
       const box = GEO.box, cyl = GEO.cyl, sph = GEO.sph, HV = 'Helvetica, Arial, sans-serif'; let g;
       const rod = (ax, ay, az, bx, by, bz, r, col) => { const m = mesh(cyl, col, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, r, Math.hypot(bx - ax, by - ay, bz - az), r); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(bx - ax, by - ay, bz - az).normalize()); scene.add(m); return m; };
       /* ---- water: one sheet per level ---- */
@@ -526,7 +529,8 @@
       water({ x: 0, z: -70.4, sx: 150, sz: 115.2, seg: 80, shallow: 0x7cc2bd, deep: 0x245f7c, level: () => RES });
       water({ x: 36.8, z: -8.8, sx: 12.8, sz: 8, seg: 4, shallow: 0x7cc2bd, deep: 0x3d8a96, flow: [0, 2], level: () => RES });
       const PR = [0, [-36.8, 8.8, 8], [-36.8, 18.4, 8], [-36.8, 28, 8], [-44.8, 28, 8], [-44.8, 18.4, 8], [-44.8, 0, 25.6]];
-      for (let i = 1; i <= 6; i++) { water({ x: PR[i][0], z: PR[i][1], sx: 6.8, sz: PR[i][2] + .4, seg: 4, shallow: 0x9ad6b0, deep: 0x3a8a80, murk: 0x7f9456, level: () => lvlOf(i) }); poolW.push(WORLD.waters[WORLD.waters.length - 1]); if (i <= 3) poolW[i - 1].u.murk.value = .6; }
+      for (let i = 1; i <= 6; i++) { water({ x: PR[i][0], z: PR[i][1], sx: 6.8, sz: PR[i][2] + .4, seg: 4, shallow: 0x9ad6b0, deep: 0x3a8a80, murk: 0x7f9456, level: () => lvlOf(i) }); const w = WORLD.waters[WORLD.waters.length - 1], d = w.m.geometry.attributes.dep; d.array.fill(.62); d.needsUpdate = true; poolW.push(w); if (i <= 3) w.u.murk.value = .6; }
+      for (let i = 0; i < 4; i++) { const b = { x0: 0, x1: 0, z0: 0, z1: 0, top: 0, bot: -1e9, on: false, step: 1e9 }; BOXES.push(b); camBx.push(b); }      /* camera-only boxes: a step this tall never collides */
       /* ---- concrete: every box is one instance; solid() also makes it something to stand on and bump into ---- */
       const CB = [], CONC = [.72, .705, .655], CONC2 = [.63, .62, .585], LADC = [.7, .69, .64], STEEL = [.34, .38, .42], RUST = [.5, .33, .24];
       const cbox = (x0, x1, y0, y1, z0, z1, c) => CB.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, sx: x1 - x0, sy: y1 - y0, sz: z1 - z0, c: c || CONC });
@@ -535,11 +539,11 @@
       solid(-66, -48, DZ0, DZ1, CREST, 5); solid(-41.6, 30.4, DZ0, DZ1, CREST, -9); solid(43.2, 66, DZ0, DZ1, CREST, 5); solid(30.4, 43.2, DZ0, DZ1, 11.9, -2);
       for (const [x0, x1] of [[-48, -41.6], [30.4, 43.2]]) { addPlat({ x0, x1, z0: DZ0, z1: DZ1, y: CREST }); cbox(x0, x1, 14.3, CREST, DZ0, DZ1, CONC2); }
       cbox(36.3, 37.3, 11.9, 14.3, DZ0, DZ1); cbox(-66, 66, CREST, CREST + .03, DZ0 + .5, DZ1 - .5, [.36, .36, .38]);
-      const rail = (x0, x1, z) => { block(x0, x1, z - .12, z + .12, CREST + .95, { low: true, noCam: true }); cbox(x0, x1, CREST + .86, CREST + .95, z - .05, z + .05, STEEL); cbox(x0, x1, CREST + .42, CREST + .48, z - .03, z + .03, STEEL); const n = Math.max(1, Math.round((x1 - x0) / 3.2)); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); cbox(x - .05, x + .05, CREST, CREST + .9, z - .05, z + .05, STEEL); } };
+      const rail = (x0, x1, z) => { block(x0, x1, z - .12, z + .12, CREST + .95, { low: true, noCam: true, bot: CREST - .3 }); cbox(x0, x1, CREST + .86, CREST + .95, z - .05, z + .05, STEEL); cbox(x0, x1, CREST + .42, CREST + .48, z - .03, z + .03, STEEL); const n = Math.max(1, Math.round((x1 - x0) / 3.2)); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); cbox(x - .05, x + .05, CREST, CREST + .9, z - .05, z + .05, STEEL); } };
       rail(-66, -60.2, DZ0 + .12); rail(-49.6, 66, DZ0 + .12); rail(-66, -58.4, DZ1 - .12); rail(-48.8, 2, DZ1 - .12); rail(10, 45.6, DZ1 - .12); rail(55.2, 66, DZ1 - .12);
       for (let y = 2; y < 15; y += 3.2) { cbox(-41.6, 30.4, y, y + .08, DZ1, DZ1 + .04, CONC2); cbox(-66, 66, y, y + .08, DZ0 - .04, DZ0, CONC2); }
       for (let i = 0; i < 46; i++) { const x = rr(-40, 29), l = rr(2, 9); if ((x > -27 && x < -3 && l > 6.5) || (x > 1 && x < 11)) continue; cbox(x, x + rr(.15, .5), 15 - l, 14.9, DZ1, DZ1 + .03, [.57, .57, .53]); }
-      for (const x of [-30.4, 14, 20, 26]) CB.push({ x, y: 6.4, z: DZ1 + .95, sx: 1.3, sy: 17.6, sz: 1.5, rx: -.105, c: CONC2 });
+      for (const x of [-30.4, 12.6, 25.6]) CB.push({ x, y: 6.4, z: DZ1 + .95, sx: 1.3, sy: 17.6, sz: 1.5, rx: -.105, c: CONC2 });
       for (const x of [-44, -30, -16, 22, 34, 50]) { cbox(x - .07, x + .07, CREST, 19, DZ0 + .4, DZ0 + .54, STEEL); cbox(x - .07, x + .07, 18.9, 19, DZ0 + .4, DZ0 + 1.6, STEEL); scene.add(mesh(box, glow(0xffe9c0), x, 18.82, DZ0 + 1.4, .34, .1, .5)); beams.push({ m: beam(x, 18.8, DZ0 + 1.4, .2, 2.6, 3.9, 0xffe2b0, .1), op: .1 }); }
       /* the spillway: gate hoist on the bridge (Dash's perch), a film of water down the chute */
       cbox(39.3, 39.5, CREST, 17.2, -9.1, -8.5, STEEL); cbox(40.9, 41.1, CREST, 17.2, -9.1, -8.5, STEEL); cbox(39.1, 41.3, 17.1, 17.3, -9.2, -8.4, STEEL); cbox(39.9, 40.5, 16.2, 17.1, -9, -8.6, RUST); addPlat({ x0: 39.1, x1: 41.3, z0: -9.3, z1: -8.3, y: 17.3, only: ['swallow'] });
@@ -547,8 +551,8 @@
         chuteM = new THREE.Mesh(new THREE.PlaneGeometry(12.7, 31.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: .7, depthWrite: false })); chuteM.position.set(36.8, 5.72, 9.6); chuteM.rotation.x = -Math.PI / 2 + Math.atan2(12.6, 28.8); chuteM.renderOrder = 1; scene.add(chuteM); }
       /* the powerhouse, the south stair, and the flow paddle in the mouth of Unit 2 */
       solid(-26, -4, DZ1, 6.4, 8, -8, [.67, .66, .63]); cbox(-26, -4, 8, 8.45, 6.2, 6.4, CONC2); cbox(-26, -25.8, 8, 8.45, DZ1, 6.4, CONC2); cbox(-4.2, -4, 8, 8.45, DZ1 + 1.6, 6.4, CONC2); cbox(-23, -19.5, 8, 9.7, -3.6, -1.2, STEEL); cbox(-18.8, -16.6, 8, 9.2, -3.4, -1.4, [.42, .46, .44]);
-      for (const x of [-23, -19, -15, -11, -7]) scene.add(mesh(box, glow(0xffd890), x, 4.9, 6.42, 1.7, 2.3, .06)); for (const x of [-20, -10]) scene.add(mesh(cyl, 0x0f1518, x, -.9, 6.28, 2.3, .5, 2.3, Math.PI / 2));
-      { const s = sign(['CINDER GORGE', 'UNITS 1 · 2'], 11, 1.55, '#bdb9ac', '#3a4046', 62, HV); s.position.set(-15, 7.05, 6.43); scene.add(s); const p = mesh(box, 0x7f6a3a, -3.96, .9, 2, .06, .8, 1.2); scene.add(p); const ps = sign(['1962', 'A BRIGHTER TOMORROW'], 1.1, .7, '#8a743e', '#2f2a18', 150, HV); ps.position.set(-3.92, .9, 2); ps.rotation.y = Math.PI / 2; scene.add(ps); }
+      for (const x of [-23, -19, -15, -11, -7]) scene.add(mesh(box, glow(0xffd890), x, 4.5, 6.42, 1.7, 2.3, .06)); for (const x of [-20, -10]) scene.add(mesh(cyl, 0x0f1518, x, -.9, 6.28, 2.3, .5, 2.3, Math.PI / 2));
+      { const s = sign(['CINDER GORGE', 'UNITS 1 · 2'], 11, 2.1, '#bdb9ac', '#3a4046', 50, HV); s.position.set(-15, 7.02, 6.43); scene.add(s); const p = mesh(box, 0x7f6a3a, -3.96, .9, 2, .06, .8, 1.2); scene.add(p); const ps = sign(['1962', 'A BRIGHTER TOMORROW'], 1.1, .7, '#8a743e', '#2f2a18', 150, HV); ps.position.set(-3.92, .9, 2); ps.rotation.y = Math.PI / 2; scene.add(ps); }
       for (let i = 0; i < 14; i++) { const x = -1.3 - i * .57, y = 15 - (i + 1) * .5; cbox(x - .3, x + .3, y - .1, y, DZ1 + .05, DZ1 + 1.25, STEEL); } CB.push({ x: -5, y: 11.25, z: DZ1 + 1.28, sx: 10.9, sy: .12, sz: .06, rz: Math.atan2(7, 8), c: STEEL }, { x: -5, y: 12.3, z: DZ1 + 1.28, sx: 10.9, sy: .06, sz: .05, rz: Math.atan2(7, 8), c: STEEL });
       paddle = group(mesh(box, 0x55606a, 0, -.7, 0, .1, 1.4, .1), mesh(box, 0xe8b23a, 0, -1.5, 0, 1.3, .9, .08), mesh(box, 0x2a2a2a, 0, -1.5, .05, 1.3, .16, .02)); paddle.position.set(SENSOR[0], -1.2, 6.9); scene.add(paddle); scene.add(mesh(box, 0x55606a, SENSOR[0], -1.1, 6.6, .5, .3, .5));
       for (const [x, y, z] of [[HUT.x0 + 4, 18.9, HUT.z0 + 2.4], [-15, 8.9, 5.6]]) { const m = mesh(sph, glow(0xff3a2a), x, y, z, .28); m.visible = false; scene.add(m, mesh(cyl, 0x2a2a2a, x, y - .3, z, .2, .3, .2)); alarmL.push(m); }
@@ -556,13 +560,15 @@
       for (const [z0, z1, top] of [[3.2, 14.4, 5], [12.8, 24, 7], [22.4, 33.6, 9]]) solid(-33.6, -32, z0, z1, top, -7, LADC);
       for (const [z0, z1, top] of [[DZ1, 14.4, 15], [12.8, 24, 13], [22.4, 33.6, 11]]) solid(-49.6, -48, z0, z1, top, top - 6.5, LADC);
       solid(-41.6, -40, DZ1, 14.4, 15, -7, LADC); solid(-41.6, -40, 12.8, 24, 13, 2, LADC); solid(-41.6, -40, 22.4, 25.6, 11, 4, LADC); solid(-41.6, -40, 30.4, 33.6, 11, 4, LADC); solid(-49.6, -32, 32, 36.8, 11, 1, LADC);
+      for (const [z0, z1, top] of [[3.2, 14.4, 5], [12.8, 24, 7], [22.4, 36.8, 9]]) { for (let z = z0 + .2; z < z1 - .5; z += 2.75) cbox(-32, -31.78, -5, top - .5, z, z + .5, [.8, .78, .72]); cbox(-33.75, -31.7, top - .28, top + .1, z0, Math.min(z1, 33.6), [.82, .8, .74]); cbox(-32, -31.9, -.3, .55, z0, z1, [.38, .42, .34]); }
+      cbox(-32, -31.7, 9, 11.1, 32, 36.8, [.8, .78, .72]);
       const fm = new THREE.MeshBasicMaterial({ color: 0xf4ffff, transparent: true, opacity: .6, depthWrite: false });
       [[-40, -33.6, 3.2, 4.8, 2, 0, -1], [-40, -33.6, 12.8, 14.4, 4, 0, -1], [-40, -33.6, 22.4, 24, 6, 0, -1], [-41.6, -40, 25.6, 30.4, 8, 1, 0], [-48, -41.6, 22.4, 24, 10, 0, 1], [-48, -41.6, 12.8, 14.4, 12, 0, 1]].forEach(([x0, x1, z0, z1, L, fx, fz], i) => {
         solid(x0, x1, z0, z1, L - SILL, L - 8, CONC2); const m = fx ? mesh(box, fm.clone(), x1 + .12, L - 1.05, (z0 + z1) / 2, .22, 2.1, z1 - z0 - .5) : mesh(box, fm.clone(), (x0 + x1) / 2, L - 1.05, fz < 0 ? z0 - .12 : z1 + .12, x1 - x0 - .5, 2.1, .22); m.castShadow = m.receiveShadow = false; m.visible = false; scene.add(m); falls.push({ m, k: i + 1 }); });
       /* gate three at the turn: a stoplog on a bad winch, a key switch on a post */
       stoplogB = block(-41.6, -40, 25.6, 30.4, 11); gateM = group(mesh(box, 0x3f6170, -40.8, 9.35, 28, 1.05, 3.4, 4.75), mesh(box, 0x55606a, -40.8, 10.3, 28, 1.15, .2, 4.8), mesh(box, 0x55606a, -40.8, 8.6, 28, 1.15, .2, 4.8), mesh(box, 0xe8b23a, -40.2, 10.2, 28, .06, .7, 1.6)); scene.add(gateM);
       cbox(-41.1, -40.5, 11, 15.7, 25.2, 25.6, STEEL); cbox(-41.1, -40.5, 11, 15.7, 30.4, 30.8, STEEL); cbox(-41.2, -40.4, 15.4, 15.8, 25.2, 30.8, STEEL); cbox(-40.83, -40.77, 12.6, 15.4, 27.97, 28.03, [.2, .2, .2]);
-      winchM = mesh(cyl, 0x8a4a2a, -40.8, 11.75, 33, .42, 1.1, .42, 0, 0, Math.PI / 2); scene.add(winchM, mesh(box, 0x55606a, -41.5, 11.5, 33, .14, 1, .7), mesh(box, 0x55606a, -40.1, 11.5, 33, .14, 1, .7), mesh(box, 0xd8493a, -39.85, 11.95, 33.25, .08, .5, .1));
+      winchM = group(mesh(new THREE.CylinderGeometry(1, 1, 1, 16), 0x8a4a2a, 0, 0, 0, .36, 1, .36, 0, 0, Math.PI / 2), mesh(new THREE.CylinderGeometry(1, 1, 1, 16), 0x55606a, -.52, 0, 0, .5, .06, .5, 0, 0, Math.PI / 2), mesh(new THREE.CylinderGeometry(1, 1, 1, 16), 0x55606a, .52, 0, 0, .5, .06, .5, 0, 0, Math.PI / 2), mesh(box, 0xd8493a, .66, .2, 0, .06, .5, .1), mesh(cyl, 0x2a2a2a, .8, .42, 0, .05, .3, .05, 0, 0, Math.PI / 2)); winchM.position.set(-40.8, 11.72, 33); scene.add(winchM, mesh(box, 0x55606a, -41.45, 11.4, 33, .1, .8, .6), mesh(box, 0x55606a, -40.15, 11.4, 33, .1, .8, .6), mesh(box, 0x4a535c, -40.8, 11.06, 33, 1.6, .12, .9)); rod(-40.8, 12.05, 32.9, -40.8, 15.5, 30.6, .025, 0x1e1e1e);
       scene.add(mesh(box, 0x55606a, SWITCH[0], 11.6, SWITCH[2] + 1, .16, 1.2, .16), mesh(box, 0xe8b23a, SWITCH[0], 12.3, SWITCH[2] + 1, .5, .6, .3), mesh(sph, glow(0xff5a3a), SWITCH[0], 12.45, SWITCH[2] + .83, .06));
       /* the headgate where the top pool meets the lake, the wheel that lifts it, and the fish counter nobody staffs */
       headB = block(-48, -41.6, -14.4, DZ0, 14.2); headM = group(mesh(box, 0x3f6170, -44.8, 11.95, -13.6, 6.35, 4.6, 1.5), mesh(box, 0x55606a, -44.8, 13.6, -13.6, 6.4, .25, 1.6), mesh(box, 0x55606a, -44.8, 11.4, -13.6, 6.4, .25, 1.6)); scene.add(headM);
@@ -571,38 +577,43 @@
       g = group(mesh(box, 0x8d9a94, 0, 1.1, 0, 1.7, 2.2, 1.7), mesh(box, 0x55606a, 0, 2.3, 0, 1.9, .14, 1.9), mesh(box, glow(0xffe9b0, .5), .86, 1.3, 0, .04, .8, 1.1), mesh(box, 0x3a4046, .9, .5, 0, .06, .5, 1.3)); g.position.set(-50.7, CREST, -6.5); scene.add(g); addCol(-50.7, -6.5, 1.1, { bot: 14, top: 18 });
       { const s = sign(['FISH COUNT', 'today 0000'], 1.2, .44, '#3a4046', '#e8e2d0', 120, HV); s.position.set(-49.82, CREST + .52, -6.5); s.rotation.y = Math.PI / 2; scene.add(s); }
       /* the notice, posted where only the river can read it */
-      { const s = sign(['FISH LADDER CLOSED', 'pending repair order', 'crew scheduled:  TBD'], 3.2, 1.7, '#f4f1e2', '#b23a2a', 50, HV); s.position.set(-31.94, 1.55, BOARD[1]); s.rotation.y = Math.PI / 2; scene.add(s); }
+      { const s = sign(['FISH LADDER CLOSED', 'pending repair order', 'crew scheduled:  TBD'], 4, 2.1, '#a39c86', '#5a1810', 46, HV); s.position.set(-31.72, 1.75, BOARD[1] + .9); s.rotation.y = Math.PI / 2; scene.add(s); }
       /* ---- the control room: four glass walls, a desk, a cardigan ---- */
       { const H = HUT, top = 18.2, wallC = [.8, .78, .7], gl = new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide });
-        const w = (x0, x1, z0, z1) => { block(x0, x1, z0, z1, top, { noCam: true }); cbox(x0, x1, CREST, 16.05, z0, z1, wallC); cbox(x0, x1, 17.75, top, z0, z1, wallC); const lx = x1 - x0 > z1 - z0; scene.add(mesh(box, gl, (x0 + x1) / 2, 16.9, (z0 + z1) / 2, lx ? x1 - x0 : .06, 1.7, lx ? .06 : z1 - z0)); const n = Math.max(1, Math.round((lx ? x1 - x0 : z1 - z0) / 2)); for (let i = 0; i <= n; i++) lx ? cbox(lerp(x0, x1 - .12, i / n), lerp(x0, x1 - .12, i / n) + .12, 16.05, 17.75, z0 + .06, z1 - .06, STEEL) : cbox(x0 + .06, x1 - .06, 16.05, 17.75, lerp(z0, z1 - .12, i / n), lerp(z0, z1 - .12, i / n) + .12, STEEL); };
-        w(H.x0, H.x1, H.z0, H.z0 + .3); w(H.x0, H.x1, H.z1 - .3, H.z1); w(H.x0, H.x0 + .3, H.z0, H.z1); w(H.x1 - .3, H.x1, H.z0, -8); w(H.x1 - .3, H.x1, -6.4, H.z1); cbox(H.x1 - .3, H.x1, 17.4, top, -8, -6.4, wallC); cbox(H.x1 - .05, H.x1 + .05, CREST, 17.4, -9.5, -8, [.5, .56, .52]);
+        const tops = [], w = (x0, x1, z0, z1) => { block(x0, x1, z0, z1, top, { noCam: true }); cbox(x0, x1, CREST, 16.05, z0, z1, wallC); tops.push(mesh(box, 0xcfc9b4, (x0 + x1) / 2, (17.75 + top) / 2, (z0 + z1) / 2, x1 - x0, top - 17.75, z1 - z0)); const lx = x1 - x0 > z1 - z0; scene.add(mesh(box, gl, (x0 + x1) / 2, 16.9, (z0 + z1) / 2, lx ? x1 - x0 : .06, 1.7, lx ? .06 : z1 - z0)); const n = Math.max(1, Math.round((lx ? x1 - x0 : z1 - z0) / 2)); for (let i = 0; i <= n; i++) lx ? cbox(lerp(x0, x1 - .12, i / n), lerp(x0, x1 - .12, i / n) + .12, 16.05, 17.75, z0 + .06, z1 - .06, STEEL) : cbox(x0 + .06, x1 - .06, 16.05, 17.75, lerp(z0, z1 - .12, i / n), lerp(z0, z1 - .12, i / n) + .12, STEEL); };
+        w(H.x0, H.x1, H.z0, H.z0 + .3); w(H.x0, H.x1, H.z1 - .3, H.z1); w(H.x0, H.x0 + .3, H.z0, H.z1); w(H.x1 - .3, H.x1, H.z0, -8); w(H.x1 - .3, H.x1, -6.4, H.z1); tops.push(mesh(box, 0xcfc9b4, H.x1 - .15, 17.8, -7.2, .3, .8, 1.6)); cbox(H.x1 - .05, H.x1 + .05, CREST, 17.4, -9.5, -8, [.5, .56, .52]);
         cbox(H.x0 + .3, H.x1 - .3, CREST, CREST + .04, H.z0 + .3, H.z1 - .3, [.42, .3, .26]);
-        hutRoof = group(mesh(box, 0x8d9a94, 6, top + .15, -7.2, 8.7, .3, 5.5), mesh(box, 0x6f7a76, 7.6, top + .7, -6.6, 1.6, .8, 1.3), mesh(cyl, 0x55606a, VENT[0], top + .45, VENT[2], .32, .5, .32), mesh(box, 0x2a2a2a, VENT[0], top + .72, VENT[2], .8, .06, .8), mesh(cyl, 0x55606a, 9.4, top + 1.4, -9.1, .03, 2.4, .03)); scene.add(hutRoof); addPlat({ x0: H.x0 - .3, x1: H.x1 + .3, z0: H.z0 - .3, z1: H.z1 + .3, y: top + .3 });
-        scene.add(mesh(box, glow(0xfff0c8), 6, top - .04, -7.2, 3.4, .05, 1)); lamp(6, 17.5, -7.2, 0xffd9a0, 24, 15);
+        hutRoof = group(mesh(box, 0x8d9a94, 6, top + .15, -7.2, 8.7, .3, 5.5), mesh(box, 0x6f7a76, 7.6, top + .7, -6.6, 1.6, .8, 1.3), mesh(cyl, 0x55606a, VENT[0], top + .45, VENT[2], .32, .5, .32), mesh(box, 0x2a2a2a, VENT[0], top + .72, VENT[2], .8, .06, .8), mesh(cyl, 0x55606a, 9.4, top + 1.4, -9.1, .03, 2.4, .03), mesh(box, glow(0xfff0c8), 6, top - .04, -7.2, 3.4, .05, 1), ...tops); scene.add(hutRoof); addPlat({ x0: H.x0 - .3, x1: H.x1 + .3, z0: H.z0 - .3, z1: H.z1 + .3, y: top + .3 });
+        lamp(6, 17.7, -7.2, 0xffd9a0, 7, 15); hutCamB = block(H.x0 + .5, H.x1 - .9, H.z0 + .5, H.z1 - .5, top);
         block(3.6, 8.2, -6, -5.1, 16, { noCam: true }); cbox(3.6, 8.2, 15.86, 16, -6, -5.1, [.5, .36, .24]); cbox(3.7, 3.9, CREST, 15.86, -5.9, -5.2, [.4, .3, .22]); cbox(7.9, 8.1, CREST, 15.86, -5.9, -5.2, [.4, .3, .22]);
         cbox(4.4, 7.6, 16, 16.7, -5.45, -5.15, [.3, .34, .36]); for (let i = 0; i < 9; i++) scene.add(mesh(box, glow([0x7dff8a, 0xffd24a, 0xff5a3a][i % 3]), 4.7 + i * .33, 16.5 - (i % 2) * .22, -5.47, .1, .1, .02)); scene.add(mesh(box, new THREE.MeshBasicMaterial({ color: 0xfff27a }), 6.9, 16.25, -5.47, .34, .3, .01));
         scene.add(mesh(cyl, 0x3f6a4a, 4.3, 16.22, -5.6, .09, .44, .09), mesh(cyl, 0xd8d4c8, 4.3, 16.47, -5.6, .095, .06, .095), mesh(box, 0x7a3a2a, 7.5, 16.17, -5.75, .5, .32, .26), mesh(cyl, 0x9a9a9a, 7.7, 16.6, -5.75, .012, .55, .012), mesh(box, 0x4a4f58, 5.8, 15.5, -7.9, .7, .1, .7), mesh(box, 0x4a4f58, 5.8, 16, -8.22, .7, .9, .08));
         block(2.3, 3.4, -9.3, -7.5, 17, { noCam: true }); cbox(2.3, 3.4, CREST, 17, -9.3, -7.5, [.5, .55, .52]); for (let i = 0; i < 3; i++) cbox(3.4, 3.43, 15.25 + i * .6, 15.65 + i * .6, -9.2, -7.6, [.42, .47, .44]);
         scene.add(mesh(box, 0xe8b23a, 2.34, 17.75, BTN[2], .08, .34, .5), mesh(cyl, glow(0xff3a2a), 2.42, 17.75, BTN[2], .1, .08, .1, 0, 0, Math.PI / 2), mesh(box, 0x55606a, HOOK[0] + .3, HOOK[1] + .55, HOOK[2], .08, .1, .1));
         { const s = sign(['VERDANT SYSTEMS', 'proud power purchaser'], .9, .36, '#2f7a5a', '#f4f1e2', 52, HV); s.position.set(H.x1 + .07, 16.7, -8.75); s.rotation.set(0, Math.PI / 2, .06); scene.add(s); }
-        cbox(2.6, 9.4, 15.9, 16, DZ1, DZ1 + .75, CONC2); addPlat({ x0: 2.6, x1: 9.4, z0: DZ1 - .05, z1: DZ1 + .75, y: 16, only: ['swallow'] });
-        cbox(11.9, 13.1, CREST, 16, -9.2, -8.1, [.55, .42, .28]); cbox(12.2, 13, 16, 16.6, -9.1, -8.4, [.5, .38, .26]); addCol(12.5, -8.65, .8, { bot: 14.5, top: 16.7 }); }
+        cbox(2.6, 9.4, 15.9, 16, DZ1, DZ1 + 1.2, CONC2); addPlat({ x0: 2.6, x1: 9.4, z0: DZ1 - .05, z1: DZ1 + 1.2, y: 16, only: ['swallow'] });
+        cbox(14.3, 15.5, CREST, 16, -6.6, -5.4, [.55, .42, .28]); cbox(14.6, 15.4, 16, 16.6, -6.5, -5.8, [.5, .38, .26]); cbox(13.2, 14.1, CREST, 15.7, -5.9, -5.2, [.48, .4, .3]); addCol(14.9, -6, .85, { bot: 14.5, top: 16.7 }); }
       /* Dash's lookout, the path camera, the nests under the lip */
       cbox(MAST[0] - .12, MAST[0] + .12, CREST, MAST[1] - .1, MAST[2] - .12, MAST[2] + .12, STEEL); cbox(MAST[0] - .7, MAST[0] + .7, MAST[1] - .14, MAST[1], MAST[2] - .5, MAST[2] + .5, STEEL); addCol(MAST[0], MAST[2], .3); addPlat({ x: MAST[0], z: MAST[2], r: 1.1, y: MAST[1], only: ['swallow'] });
       scene.add(mesh(box, glow(0xfff0d0), MAST[0] + .4, MAST[1] - .3, MAST[2] + .5, .7, .2, .4)); beams.push({ m: beam(MAST[0] + .4, MAST[1] - .3, MAST[2] + .6, .3, 7, 15, 0xfff0d0, .09, .5, .35), op: .09 });
       cbox(-49, -48.6, 13, 17.2, CAMP[1] - .2, CAMP[1] + .2, STEEL); cbox(-52, -48.6, 17, 17.2, CAMP[1] - .1, CAMP[1] + .1, STEEL); camHead = group(mesh(box, 0xe8e2d0, 0, -.2, .25, .34, .3, .7), mesh(cyl, 0x1a1a1a, 0, -.2, .62, .1, .1, .1, Math.PI / 2), mesh(sph, glow(0xff3a2a), .12, -.02, .6, .04)); camHead.position.set(-52, 17, CAMP[1]); camHead.children.forEach(m => m.rotation.x += .5); scene.add(camHead);
       cbox(14, 24, 12.2, 12.4, DZ1, DZ1 + .9, CONC2); addPlat({ x0: 14, x1: 24, z0: DZ1 - .05, z1: DZ1 + .9, y: 12.4, only: ['swallow'] });
       { const nests = [], doors = []; for (let i = 0; i < 26; i++) { const x = 14.4 + (i % 13) * .74 + rr(-.1, .1), y = 13.5 + Math.floor(i / 13) * .62 + rr(-.08, .08), s = rr(.26, .34); nests.push({ x, y, z: DZ1 + .2, sx: s, sy: s * .9, sz: s * .8, c: [rr(.5, .6), rr(.4, .46), rr(.3, .34)] }); doors.push({ x, y: y - .02, z: DZ1 + .2 + s * .72, s: .09 }); } inst(K.SPH, M(0xffffff), nests, { cast: false }); inst(K.SPH, new THREE.MeshBasicMaterial({ color: 0x1a1410 }), doors, { cast: false }); scene.add(mesh(cyl, 0xd8493a, 15.88, 13.38, DZ1 + .5, .1, .02, .1, Math.PI / 2)); }
+      [[4, 28], [5, 18.4], [6, 6]].forEach(([k, zc]) => { const F = LEV[k] - DEPTH; for (let y = F + .45; y < LEV[k] + 2.9; y += .5) cbox(-48.12, -47.94, y, y + .07, zc - .35, zc + .35, RUST); ix({ id: 'rungs' + k, at: [-47.2, F + .7, zc], r: 4, label: 'Climb the rungs', quiet: true, when: () => MY.char !== 'salmon' && !player.flying && poolAt(player.x, player.z) === k && player.y < LEV[k] + .6, act: () => { sfx.step(); fade(() => placePlayer(-52, zc)); } }); });
       inst(box, M(0xffffff), CB);
       /* ---- the hub: an eddy, a cottonwood gone gold, a snag over the water ---- */
       { const [wx, wz] = [44.6, 49.4], parts = [tinted(new THREE.CylinderGeometry(.7, 1.25, 6.5, 8, 2, true), mx(0, 3.2, 0, 1, 1, 1, 0, 0, .06), barkCol(0x6a5a48))]; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; parts.push(tinted(new THREE.CylinderGeometry(.16, .4, 5, 5, 1, true), mx(Math.cos(a) * 1.7, 7.6, Math.sin(a) * 1.7, 1, 1, 1, Math.sin(a) * .75, 0, -Math.cos(a) * .75), barkCol(0x6a5a48))); }
         for (let i = 0; i < 13; i++) { const a = i * 2.4, r = i < 2 ? 1 : rr(2.4, 5.2); parts.push(tinted(poly(i * 3 + 200), mx(Math.cos(a) * r, rr(8.4, 11.8), Math.sin(a) * r, rr(2.4, 3.5), rr(1.6, 2.2), rr(2.4, 3.5)), leaf3(pick([0xe8b23a, 0xf2c84b, 0xd99a2e, 0xe6a637]), .14))); }
-        const m = new THREE.Mesh(buildGeo(parts), VMAT); m.castShadow = m.receiveShadow = true; place(m, wx, wz, -.3); addCol(wx, wz, 1.3); beams.push({ m: beam(39, 3.2, 54, .2, 3.4, 3.4, 0xffd9a0, .07), op: .07 }); lamp(39.5, 3.2, 53.6, 0xffd9a0, 16, 20); scene.add(mesh(box, glow(0xffe2b0), 39.5, 3.2, 53.6, .24, .34, .24), mesh(cyl, 0x3a2d24, 39.5, 3.42, 53.6, .16, .06, .16));
-        rod(43.2, 2, 52.2, 39.5, 3.3, 53.6, .05, 0x5a4a3a); rod(43.4, 1.5, 52.2, 36.2, .95, 54.6, .24, 0x8a7a66); rod(39, 1.2, 53.6, 38.4, 2.4, 52.4, .09, 0x8a7a66); addPlat({ x: 36.4, z: 54.5, r: .8, y: 1.2, only: ['swallow'] }); }
-      hum = npc('hum', mkSalmon({ s: 1.14, back: 0x6f8088, flank: 0xd9929e, belly: 0xeef0ee, fin: 0x8d9aa2, dark: 0x3a4650, iris: 0xc9c9b0, old: 1 }), HUMP[0], HUMP[1], 2.5, { y: -1.5, talk: () => D.hum(), swim: true, reach: 5, noCol: true, barks: ["Back in my second run, this was all rapids.", "Keep circling! Looks organised.", "I've a good feeling. I had one in '09, too.", "Four times. Did I say?"] });
-      { const sg = buildGeo([tinted(new THREE.SphereGeometry(1, 7, 5), mx(0, 0, 0, .13, .17, .46), (nn) => nn.y > .45 ? [.42, .46, .26] : nn.y < -.45 ? [.93, .86, .76] : [.8, .36, .28]), tinted(new THREE.ConeGeometry(1, 1, 4), mx(0, 0, -.52, .03, .26, .2, Math.PI / 2), () => [.6, .26, .22]), tinted(new THREE.ConeGeometry(1, 1, 4), mx(0, .19, -.02, .02, .12, .12, -.5), () => [.5, .3, .22])]), list = [];
-        for (let i = 0; i < 280; i++) { schoolD.push({ w: rr(.2, .5), ph: rnd() * TAU, r: rr(2.4, 11.5), d: rr(.5, 2.4), off: rr(-2.1, 2.1), gap: i * 1.2 + rr(0, 1.2), s: rr(.85, 1.3) }); list.push({ x: 31, y: -1, z: 56, c: [rr(.85, 1.1), rr(.8, 1.05), rr(.8, 1.05)] }); }
-        school = inst(sg, causticize(new THREE.MeshLambertMaterial({ vertexColors: true })), list, { cast: false }); }
+        const m = new THREE.Mesh(buildGeo(parts), VMAT); m.castShadow = m.receiveShadow = true; place(m, wx, wz, -.3); addCol(wx, wz, 1.3); { const ly = heightAt(42.6, 55.6); lamp(42.6, ly + 1.4, 55.6, 0xffd9a0, 9, 20); scene.add(mesh(box, glow(0xffe2b0), 42.6, ly + .32, 55.6, .2, .28, .2), mesh(cyl, 0x3a2d24, 42.6, ly + .5, 55.6, .14, .06, .14), mesh(cyl, 0x3a2d24, 42.6, ly + .12, 55.6, .14, .1, .14)); }
+        rod(43.4, 1.5, 52.2, 36.2, .95, 54.6, .24, 0x8a7a66); rod(39, 1.2, 53.6, 38.4, 2.4, 52.4, .09, 0x8a7a66); addPlat({ x: 36.4, z: 54.5, r: .8, y: 1.2, only: ['swallow'] }); }
+      hum = npc('hum', mkSalmon({ s: 1.14, back: 0x6f8088, flank: 0xd9929e, belly: 0xeef0ee, fin: 0x8d9aa2, dark: 0x3a4650, iris: 0xc9c9b0, old: 1 }), HUMP[0], HUMP[1], 2.5, { y: -.74, talk: () => D.hum(), swim: true, reach: 5, noCol: true, barks: ["Back in my second run, this was all rapids.", "Keep circling! Looks organised.", "I've a good feeling. I had one in '09, too.", "Four times. Did I say?"] });
+      { const P = [], Nn = [], Cc = [], add = (g, col) => { g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); Nn.push(n[i], n[i + 1], n[i + 2]); Cc.push(...col(n[i + 1], p[i + 2])); } };
+        const bodyG = new THREE.SphereGeometry(1, 12, 8); bodyG.rotateX(Math.PI / 2); bodyG.scale(.13, .17, .46); bodyG.computeVertexNormals();
+        add(bodyG, (ny, z) => { let c = mix3([.82, .36, .27], [.4, .45, .24], sstep(.1, .55, ny)); c = mix3(c, [.95, .87, .76], sstep(-.2, -.65, ny)); return mix3(c, [.36, .4, .28], sstep(.2, .4, z) * .8); });
+        const fin = (m) => { const g = new THREE.ConeGeometry(1, 1, 4); g.applyMatrix4(m); g.computeVertexNormals(); add(g, () => [.62, .27, .22]); }; fin(mx(0, 0, -.53, .03, .27, .2, Math.PI / 2)); fin(mx(0, .2, -.03, .02, .13, .13, -.5));
+        const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); sg.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); const list = [];
+        for (let i = 0; i < 280; i++) { schoolD.push({ w: rr(.2, .5), ph: rnd() * TAU, r: rr(5.3, 11), d: rr(.5, 2.4), off: rr(-2.1, 2.1), gap: i * .8 + rr(0, 1.4), s: rr(1.15, 1.7) }); list.push({ x: 31, y: -1, z: 56, c: [rr(.85, 1.1), rr(.8, 1.05), rr(.8, 1.05)] }); }
+        school = inst(sg, causticize(new THREE.MeshLambertMaterial({ vertexColors: true })), list, { cast: false }); WORLD.anim.push((dt, t) => tickSchool(t, now())); }
       /* ---- the lake: the debris boom, the drowned road, the gravel at the top ---- */
       { const fl = []; for (let x = -46; x <= 46; x += 2.3) fl.push({ x, y: RES + .06, z: -26 - 3.2 * (1 - (x / 46) ** 2), sx: .34, sy: 1.6, sz: .34, rz: Math.PI / 2, ry: -x * .003, c: Math.round(x / 2.3) % 4 ? [.95, .5, .14] : [.95, .9, .8] }); boomM = inst(cyl, M(0xffffff), fl, { cast: false });
         const bx = 18, bz = -46, by = heightAt(bx, bz); g = group(mesh(cyl, 0x8a8f8c, 0, 1.2, 0, .06, 2.4, .06), mesh(new THREE.CylinderGeometry(1, 1, 1, 8), 0x8a3a30, 0, 2.5, 0, .6, .06, .6, Math.PI / 2, Math.PI / 8), mesh(box, 0x3a3f3c, -1.5, .04, 1, 3.6, .08, 22, 0, .5), mesh(blob(7, 0), 0x4f8a5a, .2, 2.7, 0, .3, .2, .2), mesh(box, 0x6a6f6c, 2.2, .5, -2, .4, 1, .3), mesh(box, 0x8a4a3a, 2.2, 1.1, -2, .5, .3, .7)); { const s = sign(['STOP'], 1, .5, '#8a3a30', '#e8e2d0', 190, HV); s.position.set(0, 2.5, .04); g.add(s); } g.position.set(bx, by - .1, bz); g.rotation.y = .5; scene.add(g);
@@ -624,14 +635,14 @@
       { const [lx, lz] = [10, 13], ly = heightAt(lx, lz); rod(lx - 4, ly + .5, lz - 1, lx + 4.5, ly + 1.1, lz + 1.4, .34, 0x5d5244); const lures = []; for (let i = 0; i < 7; i++) { const bx = lx - 3 + i * 1.1, bz = lz - .7 + i * .34, top = ly + rr(2, 3.4), ox = rr(-.8, .8), oz = rr(-.8, .8); rod(bx, ly + .8, bz, bx + ox, top, bz + oz, .06, 0x5d5244); for (let j = 0; j < 4; j++) { const k = rr(.3, 1); lures.push({ x: bx + ox * k + rr(-.2, .2), y: lerp(ly + .8, top, k) - rr(.1, .4), z: bz + oz * k + rr(-.2, .2), sx: .05, sy: .13, sz: .03, rx: rnd(), ry: rnd() * 3, c: hex(pick([0x7dffb0, 0xff5a4a, 0xffe26a, 0xdfe8ee, 0x6ad0ff, 0xff9ad0])) }); } }
         inst(new THREE.OctahedronGeometry(1), new THREE.MeshBasicMaterial({ color: 0xffffff }), lures, { cast: false }); addCol(lx, lz, 1.2, { top: ly + 1.4 }); ix({ id: 'lures', at: [lx, ly + 2, lz], r: 4.4, label: 'Look', when: () => !S.disc.includes('lures'), act: () => discover('lures'), col: 0x9fd0ff }); }
       /* ---- people ---- */
-      opN = npc('op', Critter.human({ shirt: 0xb08a4a, pants: 0x4a4a58, hair: 0xb9b4aa, glasses: 1, skin: 0xe2b08a, shoe: 0x3a2d24 }), DESK[0], DESK[1], 0, { y: CREST, noCol: true, turn: false, speed: 2.6, barks: ["...mm.", "...no, Margaret, don't open it...", "...thirty-one, thirty-two... no. One, two...", "*sip*"] }); opN.out = false;
+      opN = npc('op', Critter.human({ shirt: 0xb08a4a, pants: 0x4a4a58, hair: 0x8f8a84, glasses: 1, skin: 0xe2b08a, shoe: 0x3a2d24 }), DESK[0], DESK[1], 0, { y: CREST, noCol: true, turn: false, speed: 2.6, barks: [() => opN.out ? "...thirty-one, thirty-two... no. One, two..." : "...mm.", () => opN.out ? "...is that one float or two floats..." : "...no, Margaret, don't open it...", () => opN.out ? "Boom looks fine. Boom always looks fine." : "*sip*"] }); opN.out = false;
       opTorch = beam(0, 0, 0, .08, 1.6, 15, 0xfff0d0, .16); scene.remove(opTorch); opTorch.position.set(.3, 1.25, .35); opTorch.rotation.set(-1.2, 0, 0); opN.c.g.add(opTorch);
       opN.tick = (dt, t, st) => { const idle = !opN.goto; st.hold = opN.out && idle ? 1 : 0; st.down = !opN.out && idle; if (idle) opN.g.rotation.y += angDiff(opN.out ? Math.PI + Math.sin(t * .33) * .55 : 0, opN.g.rotation.y) * Math.min(1, dt * 4); };
       guard = npc('guard', Critter.human({ shirt: 0x2f3b52, vest: 0xe6e23a, pants: 0x262b3c, hat: 'cap', hatCol: 0x262b3c, hair: 0x4a2f22, bun: 1, skin: 0xb9825a }), -1, -8.8, 0, { y: CREST, noCol: true, turn: false, barks: ["...cherry, cherry, lemon. Ugh.", "All quiet.", "Sixteen laps to coffee.", "...who designs a level with no pears..."] });
       { const b = beam(0, 0, 0, .08, 1.7, 10, 0xfff0d0, .2); scene.remove(b); b.position.set(.3, 1.2, .35); b.rotation.set(-.95, 0, 0); guard.c.g.add(b); guard.torch = b; gPhone = mesh(box, glow(0xbfe0ff), 0, 1.25, .34, .16, .26, .02); gPhone.visible = false; guard.c.g.add(gPhone); }
       guard.tick = (dt, t, st) => { st.speed = gp.mv ? 2.4 : 0; st.hold = gp.ph ? 2 : 1; st.down = !!gp.ph; gPhone.visible = !!gp.ph; guard.torch.visible = !gp.ph && moodNow.lamps > .3; };
       guardW = watcher({ at: () => { guardW.flat = gp.y; return [gp.x, gp.y, gp.z, gp.yaw]; }, range: 9, fov: .55, dy: 2.5, rate: 1.3, when: () => !!gp.see, caught: () => caught('guard') });
-      camW = watcher({ at: () => [CAMP[0], pathH(CAMP[1]), CAMP[1], Math.sin(now() * TAU / 7) * .85], range: 8.5, fov: .42, dy: 3, rate: 1.5, when: () => S.st <= 1, caught: () => caught('cam') });
+      camW = watcher({ at: () => [CAMP[0], pathH(CAMP[1]), CAMP[1], Math.sin(now() * TAU / 7) * .85], range: 8.5, fov: .5, dy: 3, rate: 2, when: () => S.st <= 1, caught: () => caught('cam') });
       opW = watcher({ at: () => [DESK[0], CREST, DESK[1], 0], range: 6.5, fov: 3.15, dy: 1.6, rate: 2.2, cone: false, when: () => S.st <= 1 && !opOut() && !opN.goto, caught: () => caught('op') });
       /* ---- the brass key, and everything a paw, a nose or a wing can do ---- */
       { const brass = K.mat(0xe8c15a, { glow: .3, rim: .4 }), km = group(mesh(new THREE.TorusGeometry(.2, .055, 6, 14), brass, 0, .2, 0), mesh(box, brass, 0, -.25, 0, .09, .7, .07), mesh(box, brass, .12, -.5, 0, .2, .09, .07), mesh(box, brass, .1, -.32, 0, .16, .08, .07), mesh(box, 0xd8493a, -.1, .02, .03, .16, .22, .02));
@@ -667,7 +678,7 @@
       /* the getaway: forty feet of wet concrete */
       { const sl = { s: 0, at(dt) { this.s += dt * (5 + this.s * .4); const s = this.s; if (s > 41) return null; let x = SLIDE[0], y, z; if (s < 3) { z = lerp(SLIDE[2], DZ1 + .6, s / 3); y = lerp(CREST + .2, chuteY(DZ1 + .6) + .1, (s / 3) ** 2) + Math.sin(s / 3 * Math.PI) * 1.2; } else { z = DZ1 + .6 + (s - 3) * .917; y = Math.max(chuteY(z), TAIL - .2) + .08; } const k = sstep(3, 9, s); x += Math.sin(s * .5) * 1.7 * k; if (Math.random() < dt * 16) puff(x + rr(-.5, .5), y + .3, z - .6, rr(-1, 1), rr(1, 2.4), rr(-1, 0), .6, 0xeaffff, rr(.4, .8)); return [x, y, z, Math.cos(s * .5) * .32 * k]; } };
         ix({ id: 'slide', at: SLIDE, r: 2.4, label: 'Slide the spillway', when: () => canUse('slide'), col: 0xff9a5a, act: () => { sl.s = 0; sfx.whoosh(); ride({ at: (dt) => sl.at(dt), anim: 0, leave: false, onEnd: (fin) => { sfx.splash(); burst(player.x, TAIL, player.z, 12, 0xeaffff, .5); if (fin && !flag('slid')) { setFlag('slid'); bubble(flag('run') ? "Rule nine: never leave the way you came in." : "Rule four: if they build you a slide, it's rude not to.", player.g, 4200); } } }); } }); }
-      lamp(-30, 19, -10.8, 0xffe2b0, 40, 30); lamp(22, 19, -10.8, 0xffe2b0, 40, 30); lamp(-15, 11, 10, 0xcfe0ff, 46, 34); lamp(-44, 15.5, 30, 0xffe2b0, 40, 28); lamp(-46, 18.5, 2, 0xffe2b0, 34, 28); lamp(36.8, 7, 12, 0xcfe0ff, 26, 26);
+      lamp(-30, 19.5, -10.8, 0xffe2b0, 16, 30); lamp(22, 19.5, -10.8, 0xffe2b0, 16, 30); lamp(-15, 12, 11, 0xcfe0ff, 30, 36); lamp(-44, 16.5, 30, 0xffe2b0, 13, 28); lamp(-46, 19.5, 2, 0xffe2b0, 12, 28); lamp(36.8, 8, 12, 0xcfe0ff, 16, 28);
     }
   });
 
@@ -676,9 +687,9 @@
   function tickSchool(t, tm) {
     if (!school) return; const run = S && flag('run'), el = run ? tm - S.rt : -1; _d.rotation.order = 'YXZ';
     for (let i = 0; i < schoolD.length; i++) { const f = schoolD[i], s = run ? el * 7 - f.gap : -1; let x, y, z, yaw, pitch = 0;
-      if (s < 0) { const a = t * f.w + f.ph, r = f.r * (run ? clamp(1 + s * .015, .45, 1) : 1); x = 31 + Math.cos(a) * r; z = 56 + Math.sin(a) * r * .8; y = Math.max(heightAt(x, z) + .25, -f.d); yaw = Math.atan2(-Math.sin(a), Math.cos(a) * .8); }
-      else if (s < WAYL - 3) { const p = wayAt(s, .5 + f.d * .22), a = wayAt(s - 1.3, 0), b = wayAt(s + 1.3, 0), lat = f.off * (s < WAYD[3] - 6 || s > WAYD[17] + 4 ? 3 : 1); yaw = Math.atan2(b[0] - a[0], b[2] - a[2]); x = p[0] + Math.cos(yaw) * lat; z = p[2] - Math.sin(yaw) * lat; y = p[1]; pitch = p[4]; }
-      else { const a = t * f.w * .7 + f.ph, r = 3 + f.r * 1.5; x = Math.cos(a) * r * 1.5; z = -70 + Math.sin(a) * r; y = Math.max(heightAt(x, z) + .25, RES - .4 - f.d); yaw = Math.atan2(-Math.sin(a) * 1.5, Math.cos(a)); }
+      if (s < 0) { const a = t * f.w + f.ph, r = f.r * (run ? clamp(1 + s * .015, .45, 1) : 1); x = 31 + Math.cos(a) * r; z = 56 + Math.sin(a) * r * .8; y = Math.max(heightAt(x, z) + .2, -.03 - f.d * .13) + Math.max(0, Math.sin(t * .9 + f.ph * 7) - .93) * 3.2; yaw = Math.atan2(-Math.sin(a), Math.cos(a) * .8); }
+      else if (s < WAYL - 3) { const p = wayAt(s, .1 + f.d * .14), a = wayAt(s - 1.3, 0), b = wayAt(s + 1.3, 0), lat = f.off * (s < WAYD[3] - 6 || s > WAYD[17] + 4 ? 3 : 1); yaw = Math.atan2(b[0] - a[0], b[2] - a[2]); x = p[0] + Math.cos(yaw) * lat; z = p[2] - Math.sin(yaw) * lat; y = p[1]; pitch = p[4]; }
+      else { const a = t * f.w * .7 + f.ph, r = 3 + f.r * 1.5; x = Math.cos(a) * r * 1.5; z = -70 + Math.sin(a) * r; y = Math.max(heightAt(x, z) + .2, RES - .03 - f.d * .13) + Math.max(0, Math.sin(t * .9 + f.ph * 7) - .93) * 3.2; yaw = Math.atan2(-Math.sin(a) * 1.5, Math.cos(a)); }
       _d.position.set(x, y, z); _d.rotation.set(-pitch, yaw + Math.sin(t * 7 + i) * .13, 0); _d.scale.setScalar(f.s); _d.updateMatrix(); school.setMatrixAt(i, _d.matrix); }
     school.instanceMatrix.needsUpdate = true;
   }

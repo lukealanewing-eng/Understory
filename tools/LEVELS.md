@@ -121,8 +121,8 @@ Solids:
   `n.path = [[x, z, , wait]...]` patrols; `n.goto = [x, z, y]`; `n.tick = (dt, t, st, distToPlayer) => ...`; `npcMove(n, x, z, y)`.
 - `station({ id, at, r, skill, label, when, float, dy, manual })` — a spot held while a player with `skill` stands on it.
   `held(id)`. Unplayed characters hold theirs automatically; with `manual: true` only once you have posted them there.
-- `carriable({ id, at, mesh, label, skill, heavy, when, lift, rest, onPick, onDrop })` — one thing at a time, held overhead and
-  visible to everyone. `holding(id)`, `putDown()`, `consume(id)`, `carryAt(id)`. A receptacle is an ix with `when: () => holding('x')`.
+- `carriable({ id, at, mesh, label, skill, heavy, when, can, lift, rest, onPick, onDrop })` — one thing at a time, held overhead and
+  visible to everyone. `when` = it exists; `can` = it may be picked up right now (still visible when false). `holding(id)`, `putDown()`, `consume(id)`, `carryAt(id)`. A receptacle is an ix with `when: () => holding('x')`.
 - `pushable({ id, at: [x, z], r, mesh, skill, no, ok(x, z), onMove(p, dist) })` — shoved by walking into it.
 - `watcher({ at: () => [x, y, z, yaw], range, fov, when, rate, dy, cone, caught() })` — a vision cone on the ground. Standing in it
   fills an eye; when full, `caught()` runs (send the player back with `fade` + `placePlayer` and a quip; never punish harder).
