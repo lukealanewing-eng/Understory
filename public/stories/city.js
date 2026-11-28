@@ -56,11 +56,11 @@
   const d2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
   const isStreet = (x, z) => { const ax = Math.abs(x), az = Math.abs(z); return (az < 8 && ax < 96) || (ax > 24 && ax < 36 && az < 82) || (ax > 84 && ax < 96 && az < 82) || (az > 70 && az < 82 && ax < 96); };
   const hRaw = (x, z) => x >= PITR[0] && x <= PITR[1] && z >= PITR[2] && z <= PITR[3] ? PITY : 0;
-  const GC = { asph: hex(0x2e3246), asph2: hex(0x383d55), pave: hex(0x70738a), pave2: hex(0x666a82), alley: hex(0x4c4f62), grass: hex(0x4a7442), grass2: hex(0x5f7d3e), path: hex(0x9a8f78), plaza: hex(0x8a92aa), plaza2: hex(0x7a829c), pit: hex(0x6a707c), far: hex(0x3c4056) };
+  const GC = { asph: hex(0x2e3246), asph2: hex(0x383d55), pave: hex(0x70738a), pave2: hex(0x666a82), alley: hex(0x4c4f62), grass: hex(0x4a7442), grass2: hex(0x5f7d3e), path: hex(0x9a8f78), path2: hex(0x8c826c), plaza: hex(0x8a92aa), plaza2: hex(0x7a829c), pit: hex(0x6a707c), far: hex(0x3c4056) };
   function gCol(x, z, h) {
     let c;
     if (h < -.4) c = (Math.floor(x / 2) + Math.floor(z / 2)) % 2 ? GC.pit : GC.alley;
-    else if (inR(x, z, PARK)) { const d = d2(x, z, TREE[0], TREE[1]); c = (Math.abs(x) < 2 && (z < 18 || z > 30)) || (d > 5 && d < 7.6) ? GC.path : mix3(GC.grass, GC.grass2, vnoise(x * .3, z * .3)); }
+    else if (inR(x, z, PARK)) { const d = d2(x, z, TREE[0], TREE[1]); c = Math.abs(x) < 2 || (Math.abs(x) < 6 && z > 18 && z < 30) ? ((Math.floor(x / 2) + Math.floor(z / 2)) % 2 ? GC.path : GC.path2) : mix3(GC.grass, GC.grass2, vnoise(x * .3, z * .3)); }
     else if (inR(x, z, PLAZA)) c = (Math.floor(x / 4) + Math.floor(z / 4)) % 2 ? GC.plaza : GC.plaza2;
     else if (isStreet(x, z)) c = mix3(GC.asph, GC.asph2, vnoise(x * .16 + 9, z * .16) * .9);
     else if (Math.abs(x) > 96 || Math.abs(z) > 82) c = GC.far;
@@ -478,7 +478,7 @@
     rand(seed) { const r = mulberry(seed), ri = (n) => Math.floor(r() * n); return { spot: ri(5), ledge: ri(3), keep: ri(9) }; },
     env: { spawn: (i) => [i * 1.9 - 1.9, 33], camYaw: .08, bound: { r: 104 }, ceil: 66, edge: 'Past here it’s all one-way streets. The story stays downtown.', shadowK: .7, motes: { n: 110, col: 0xcfd8ff, size: .1, op: .35, night: 0xcfe0ff } },
     moods: {
-      neon: { top: 0x10143a, hor: 0x5a3a78, sunC: 0xb0bcff, sunI: .62, hemS: 0x9aa6ee, hemG: 0x4a3c66, hemI: 1.02, fog: 0x2a2048, fd: .0052, dir: [.35, .72, .45], stars: .12, cloud: .62, cl: 0x5c4480, bloom: 1.15, grade: [1.05, .98, 1.1], lamps: 1 },
+      neon: { top: 0x10143a, hor: 0x5a3a78, sunC: 0xb0bcff, sunI: .62, hemS: 0x9aa6ee, hemG: 0x4a3c66, hemI: 1.02, fog: 0x2a2048, fd: .0052, dir: [.35, .72, .45], stars: .12, cloud: .62, cl: 0x5c4480, bloom: .9, grade: [1.05, .98, 1.1], lamps: 1 },
       dark: { top: 0x070b20, hor: 0x1e2c52, sunC: 0xcad8ff, sunI: .8, hemS: 0x9cb2f2, hemG: 0x2c3650, hemI: .98, fog: 0x121a34, fd: .004, dir: [.35, .72, .45], stars: 1, cloud: .12, cl: 0x2a3660, bloom: .9, grade: [.96, 1, 1.1], lamps: .9 },
       dawn: { top: 0x6f8fc4, hor: 0xffc49a, sunC: 0xffd2a4, sunI: 1.05, hemS: 0xffe2d2, hemG: 0x5c5c70, hemI: .9, fog: 0xe8bfae, fd: .0052, dir: [.85, .2, .3], stars: 0, cloud: .5, cl: 0xffd8c8, bloom: .7, grade: [1.05, 1, .97], lamps: .2 }
     },
@@ -664,7 +664,7 @@
       /* the plaza */
       { scene.add(mesh(box, 0x1c2030, -13, 1.7, -17, 1, 3.4, .34)); const s = sign(['LUMINANCE', 'A Celebration of Arrival', 'nightly · dusk to dawn'], .86, 1.7, '#141a3a', '#ffb0e6', 78, 'Helvetica, Arial, sans-serif'); s.position.set(-13, 2.2, -16.82); scene.add(s); addCol(-13, -17, .6);
         ix({ id: 'kiosk', at: [-13, -15.4], r: 2.6, label: 'Read the screen', when: () => !S.clues.includes('schedule'), act: () => say(D.kiosk) }); pool(-13, -15.5, 6, [1, .6, .9]);
-        const m = sign(['M E R I D I A N'], 9, 1, '#20242e', '#cfe6ff', 38, 'Helvetica, Arial, sans-serif'); m.position.set(0, .75, -9.3); m.rotation.y = PI; scene.add(m, mesh(box, 0x2a2e3a, 0, .7, -9.5, 9.6, 1.4, .36)); block(-4.8, 4.8, -9.7, -9.3, 1.4); }
+        const m = sign(['M E R I D I A N'], 9, 1, '#20242e', '#cfe6ff', 38, 'Helvetica, Arial, sans-serif'); m.position.set(0, .75, -9.3); scene.add(m, mesh(box, 0x2a2e3a, 0, .7, -9.5, 9.6, 1.4, .36)); block(-4.8, 4.8, -9.7, -9.3, 1.4); }
       /* the cellar: a pit under the tower, lit by strip lights and reachable only by pipe */
       { const py = PITY, cm = M(0x687084); scene.add(mesh(box, 0x3c4254, 0, -.36, -52, 30, .5, 22), mesh(box, cm, 0, -3, -60.7, 26, 6.6, .8), mesh(box, cm, 0, -3, -43.3, 26, 6.6, .8), mesh(box, cm, -12.7, -3, -52, .8, 6.6, 18), mesh(box, cm, 12.7, -3, -52, .8, 6.6, 18));
         for (const x of [-6, 0, 6]) scene.add(mesh(box, Basic(0xfff2d0), x, -.66, -52, .3, .08, 9)); for (const z of [-58, -46]) scene.add(mesh(cyl, 0x8a5a3a, 0, -1.3, z, .22, 24, .22, 0, 0, PI / 2), mesh(cyl, 0x4a6a8a, 0, -1.8, z + .8, .14, 24, .14, 0, 0, PI / 2));
@@ -710,7 +710,7 @@
         /* leaves, benches, lamps, a string of bulbs */
         inst((() => { const q = new THREE.CircleGeometry(.2, 5); q.rotateX(-PI / 2); return q; })(), new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), scatter(170, 15, (x, z) => inR(x, z, [-12, 12, 8, 42]) && d2(x, z, tx, tz) > 1.5 ? { x, y: .04, z, s: rr(.7, 1.3), ry: rnd() * 6, c: hex([0xd9a441, 0xc98a3a, 0xe0b85a, 0xa86a2a][Math.floor(rnd() * 4)]) } : 0, tx, tz), { cast: false });
         for (const [bx, bz, ry] of [[-7.5, 26, PI / 2], [7.5, 21, -PI / 2]]) { g = group(mesh(box, 0x8a6a48, 0, .5, 0, 2.2, .1, .6), mesh(box, 0x8a6a48, 0, .95, -.28, 2.2, .5, .08), mesh(box, 0x2a2e3a, -.9, .25, 0, .1, .5, .5), mesh(box, 0x2a2e3a, .9, .25, 0, .1, .5, .5)); g.rotation.y = ry; g.position.set(bx, 0, bz); scene.add(g); block(bx - .4, bx + .4, bz - 1.1, bz + 1.1, .55); }
-        const bulbs = []; for (const [lx, lz] of [[-9, 20], [9, 29]]) { scene.add(mesh(cyl, 0x2a2e3a, lx, 2.3, lz, .09, 4.6, .09), mesh(sph, Basic(0xffe2a8), lx, 4.75, lz, .34)); addCol(lx, lz, .22, { top: 5 }); lamp(lx, 4.4, lz, 0xffd9a0, 44, 30); pool(lx, lz, 15, [1, .82, .55]);
+        const bulbs = []; for (const [lx, lz] of [[-9, 20], [9, 29]]) { scene.add(mesh(cyl, 0x2a2e3a, lx, 2.3, lz, .09, 4.6, .09), mesh(sph, Basic(0xffe2a8), lx, 4.75, lz, .34)); addCol(lx, lz, .22, { top: 5 }); lamp(lx, 4.4, lz, 0xffd9a0, 24, 30); pool(lx, lz, 13, [1, .82, .55]);
           for (let i = 1; i < 12; i++) { const f = i / 12; bulbs.push({ x: lerp(lx, tx, f), y: lerp(4.5, 7.4, f) - Math.sin(f * PI) * 1.1, z: lerp(lz, tz, f), s: .1, c: hex([0xffd27a, 0xff9a8a, 0x9fe0ff, 0xfff2c8][i % 4]) }); } }
         inst(sph, Basic(0xffffff), bulbs, { cast: false, recv: false });
         /* the map */
@@ -804,7 +804,7 @@
         for (const [x, z, ax, az] of L) { lampPole.push({ x, y: 3, z, sx: .09, sy: 6, sz: .09 }, { x: x + ax * .7, y: 5.95, z: z + az * .7, sx: ax ? 1.4 : .1, sy: .1, sz: az ? 1.4 : .1 }); lampHead.push({ x: x + ax * 1.4, y: 5.85, z: z + az * 1.4, s: .26, c: [1, .86, .6] }); pool(x + ax * 2.4, z + az * 2.4, 15); addCol(x, z, .2, { top: 6 }); }
         for (const [x, z] of [[-18, -10], [18, -10], [-20, -22], [20, -22]]) { lampPole.push({ x, y: 2, z, sx: .08, sy: 4, sz: .08 }); lampHead.push({ x, y: 4.1, z, s: .3, c: [.8, .9, 1] }); pool(x, z, 12, [.75, .88, 1]); addCol(x, z, .2, { top: 4 }); } }
       inst(box, M(0x9aa0b4), kerb, { cast: false }); inst(box, M(0xffffff), paint, { cast: false }); inst(box, M(0x2c303c), lampPole); inst(sph, Basic(0xffffff), lampHead, { cast: false, recv: false }); inst(box, M(0x4c5268), iron); inst(box, M(0xffffff), roofBits, { cast: false }); inst(box, Basic(0xffffff, { transparent: true, opacity: .5 }), skylights, { cast: false, recv: false });
-      poolM = Basic(0xffffff, { map: DOT, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); { const q = new THREE.PlaneGeometry(1, 1); q.rotateX(-PI / 2); const im = inst(q, poolM, pools, { cast: false, recv: false }); im.renderOrder = 1; }
+      poolM = Basic(0xffffff, { map: DOT, transparent: true, opacity: .26, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); { const q = new THREE.PlaneGeometry(1, 1); q.rotateX(-PI / 2); const im = inst(q, poolM, pools, { cast: false, recv: false }); im.renderOrder = 1; }
       { const T = treeTemplates(), tr = { oak3: [], oak4: [], birch0: [] }, spots = [[-16, -12], [16, -12], [-16, -24], [16, -24], [-70, 9.6], [-30.5, 62], [30.5, -62], [56, 9.6], [70, -9.6], [-46, -9.6], [-10.5, 36], [10.5, 37], [-38, 30], [38, -44], [84.5, 30], [-84.5, -30]];
         spots.forEach(([x, z], i) => { if (isStreet(x, z)) return; const k = ['oak3', 'birch0', 'oak4'][i % 3], s = rr(1.05, 1.45); tr[k].push({ x, y: -.1, z, s, ry: rnd() * 6 }); addCol(x, z, .4, { top: 3 }); }); for (const k in tr) if (tr[k].length) inst(T[k], VMAT, tr[k]); }
       { const cars = [], P = 2 * (180 + 152), at = (u) => { let s = ((u % 1) + 1) % 1 * P; if (s < 180) return [-90 + s, 76, PI / 2]; s -= 180; if (s < 152) return [90, 76 - s, PI]; s -= 152; if (s < 180) return [90 - s, -76, -PI / 2]; s -= 180; return [-90, -76 + s, 0]; };
@@ -822,7 +822,7 @@
         merM.emissiveIntensity += ((lit ? 1.15 + Math.sin(t * 1.7) * .15 : .06) - merM.emissiveIntensity) * Math.min(1, dt * 1.3); if (lit) merM.emissive.setHSL(hue, .5, .68); else merM.emissive.setHex(0xffffff);
         bandM.color.setHSL((hue + .1) % 1, lit ? .85 : .1, lit ? .62 : .05); for (let i = 0; i < 9; i++) { const on = lit && (S.crown >> i & 1); zoneM[i].color.setHSL((hue + .3 + i * .06) % 1, on ? .85 : .2, on ? .64 : .07); }
         beacon.visible = (t % 1.6) < 1.1; if (lit) skyBeam.material.uniforms.op.value = .44 + Math.sin(t * .9) * .06;
-        for (const m of facades) m.emissiveIntensity = .3 + .7 * Lk; poolM.opacity = .5 * Lk; if (!flag('cable')) billM.material.color.setScalar(.93 + Math.sin(t * 47) * .03 + (Math.sin(t * 3.3) > .97 ? -.3 : 0)); });
+        for (const m of facades) m.emissiveIntensity = .3 + .7 * Lk; poolM.opacity = .26 * Lk; if (!flag('cable')) billM.material.color.setScalar(.93 + Math.sin(t * 47) * .03 + (Math.sin(t * 3.3) > .97 ? -.3 : 0)); });
     }
   });
 })();
