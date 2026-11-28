@@ -56,7 +56,7 @@
   const d2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
   const isStreet = (x, z) => { const ax = Math.abs(x), az = Math.abs(z); return (az < 8 && ax < 96) || (ax > 24 && ax < 36 && az < 82) || (ax > 84 && ax < 96 && az < 82) || (az > 70 && az < 82 && ax < 96); };
   const hRaw = (x, z) => x >= PITR[0] && x <= PITR[1] && z >= PITR[2] && z <= PITR[3] ? PITY : 0;
-  const GC = { asph: hex(0x2e3246), asph2: hex(0x383d55), pave: hex(0x70738a), pave2: hex(0x666a82), alley: hex(0x4c4f62), grass: hex(0x4a7442), grass2: hex(0x5f7d3e), path: hex(0x9a8f78), path2: hex(0x8c826c), plaza: hex(0x8a92aa), plaza2: hex(0x7a829c), pit: hex(0x6a707c), far: hex(0x3c4056) };
+  const GC = { asph: hex(0x3e4362), asph2: hex(0x494f70), pave: hex(0x70738a), pave2: hex(0x666a82), alley: hex(0x585c74), grass: hex(0x4a7442), grass2: hex(0x5f7d3e), path: hex(0x9a8f78), path2: hex(0x8c826c), plaza: hex(0x8a92aa), plaza2: hex(0x7a829c), pit: hex(0x6a707c), far: hex(0x3c4056) };
   function gCol(x, z, h) {
     let c;
     if (h < -.4) c = (Math.floor(x / 2) + Math.floor(z / 2)) % 2 ? GC.pit : GC.alley;
@@ -77,7 +77,7 @@
       K.ball(K.mat(o.neck || 0x55c9a6, { rim: 1 }), 0, .17, .19, .185, .115, .15), K.ball(K.mat(o.bib || 0xa986e6, { rim: 1 }), 0, .07, .24, .2, .11, .13));
     const tail = K.grp(0, .04, -.36, K.ball(dk, 0, 0, -.1, .15, .045, .2), K.ball(bar, 0, 0, -.25, .14, .04, .07)); tail.rotation.x = .25; body.add(tail);
     const wings = [-1, 1].map(s => { const w = K.grp(s * .25, .13, 0), fold = K.grp(0, 0, 0, K.ball(dk, s * .05, -.07, -.1, .075, .19, .3, .2), K.ball(bar, s * .09, -.1, -.12, .04, .035, .2, .2), K.ball(bar, s * .085, -.16, -.2, .04, .03, .14, .2)),
-      open = K.grp(0, 0, 0, K.ball(coat, s * .3, 0, -.02, .32, .035, .2), K.ball(lt, s * .3, -.025, .03, .25, .03, .12), K.ball(bar, s * .52, 0, -.08, .13, .03, .11)); open.visible = false; w.add(fold, open); w.userData = { fold, open, s }; body.add(w); return w; });
+      open = K.grp(0, 0, 0, K.ball(coat, s * .3, 0, -.02, .34, .06, .22), K.ball(lt, s * .28, -.03, .04, .26, .045, .13), K.ball(dk, s * .34, .012, -.12, .28, .05, .12), K.ball(bar, s * .56, .005, -.07, .13, .045, .13)); open.visible = false; w.add(fold, open); w.userData = { fold, open, s }; body.add(w); return w; });
     const head = c.head = K.grp(0, .38, .2); body.add(head);
     head.add(K.ball(coat, 0, 0, 0, .215, .205, .21), K.cone(0x3c4254, 0, -.045, .25, .05, .13, .05, PI / 2), K.ball(0xf6f2ec, 0, -.005, .205, .06, .04, .05));
     K.eyes(c, head, .125, .035, .15, .062, { splay: .6, iris: o.iris || 0xff9838 }); K.blush(head, .175, -.065, .115, .05);
@@ -178,11 +178,11 @@
     };
     return c;
   }
-  const mkFalcon = () => { const c = K.bird({ h: 1.15, coat: 0x56617c, light: 0xf2ead8, dark: 0x3c4560, head: .2, body: .27, long: 1.15, cap: 0x2c3348, beak: 0xf2c84b, beakL: .09, beakW: .2, iris: 0x4a2c12, eye: .26, leg: .07, legCol: 0xf2c84b, swivel: .5, turn: .33 });
-    for (const s of [-1, 1]) c.head.add(K.ball(K.mat(0x2c3348, { rim: 0 }), s * .1, -.07, .135, .045, .09, .05)); for (let i = 0; i < 4; i++) c.body.add(K.ball(K.mat(0x56617c, { rim: 0 }), 0, .08 - i * .085, .262 - i * .012, .14 - i * .012, .011, .02)); return c; };
+  const mkFalcon = () => { const c = K.bird({ h: 1.15, coat: 0x8390b4, light: 0xfaf2e0, dark: 0x5f6c92, head: .2, body: .27, long: 1.15, cap: 0x3a4468, beak: 0xf2c84b, beakL: .12, beakW: .24, iris: 0x4a2c12, eye: .26, leg: .07, legCol: 0xf2c84b, swivel: .5, turn: .33 });
+    for (const s of [-1, 1]) c.head.add(K.ball(K.mat(0x2e3656, { rim: 0 }), s * .105, -.075, .13, .05, .1, .055), K.ball(K.mat(0xf2c84b, { rim: 0 }), s * .085, .008, .15, .062, .066, .03)); for (let i = 0; i < 4; i++) c.body.add(K.ball(K.mat(0x6f7ca0, { rim: 0 }), 0, .08 - i * .085, .262 - i * .012, .14 - i * .012, .011, .02)); return c; };
 
   /* ---------------- what is true right now ---------------- */
-  let dot, ruth, walt, sloane, nets = [], feaIx, netIx, riserIx, ledgeLamp, billM, billHalo, billLamp, lineM = [], zoneM = [], bandM, merM, skyBeam, beamHalo, facades = [], poolM, netFlap, sleepers = [], flockIM, liftIM,
+  let dot, ruth, walt, sloane, roofLamp, nets = [], feaIx, netIx, riserIx, ledgeLamp, billM, billHalo, billLamp, lineM = [], zoneM = [], bandM, merM, skyBeam, beamHalo, facades = [], poolM, netFlap, sleepers = [], flockIM, liftIM,
     peel = null, holdT = 0, pushT = 0, shoutT = 6, netSayT = 0, lift = 0, gridRefresh = null, seenConsole = false, dotFly = 0, dotV = 0;
   const LG = () => LEDGE[R.ledge];
   const round = () => flag('feather') ? 2 : 1;
@@ -279,8 +279,8 @@
   D.dot = () => !flag('found') ? D.found()
     : S.st === 2 ? [L('dot', () => pick(["Is it morning yet? ...Now? ...Now?", "There's a bird on the roof with very big feet. She looked at me. Then she looked away, on purpose. I think that was kind.", "I counted the moons again. Still four. One of them is a clock."])), ME({ pigeon: "Sit tight, kid. I got a guy on this. I got three guys on this. One of 'em's me.", rat: "The lights are being dealt with. You'll get a notice.", spider: "Stay there. That ledge is the only competent thing on this elevation." })]
     : S.st === 3 ? (!flag('net') ? [L('dot', "It's dark! I can see the Dipper! I can see which way is south! ...I can't get out. There's string. Every side is string."), { do: () => gnawNet() }]
-      : S.lead === 1 ? [L('dot', "I'm following. I'm following the grey bit. Go slower. No. Go faster. No. This is fine.")]
-      : [L('dot', "I can see the way now. I just don't know the buildings. Ruth says in a city you follow a pigeon."), { do: () => needs('wing', (mine) => mine ? startLead() : palLead(), { call: "She looks at you very politely and does not move. Ruth's rule: in a city, follow a pigeon.", npc: [N("You tell Frankie. Frankie tells Dot. Dot says 'yes, Mr. Frankie,' and Frankie is unbearable about it for the entire flight.")] }) }])
+      : S.lead === 1 && isPlayed('pigeon') ? [L('dot', "I'm following. I'm following the grey bit. Go slower. No. Go faster. No. This is fine.")]
+      : [L('dot', "I can see the way now. I just don't know the buildings. Ruth says in a city you follow a pigeon."), { do: () => needs('wing', (mine) => mine ? startLead() : palLead(), { call: "She looks at you very politely and does not move. Ruth's rule: in a city, follow a pigeon.", npc: () => [N(!S.peel ? "You tell Frankie. Frankie tells Dot. Dot says 'yes, Mr. Frankie,' and Frankie is unbearable about it for the entire flight." : hazard() ? "You tell Frankie it's safe now. Frankie says he knew that. Frankie did not know that." : "You tell Frankie the way is clear. Frankie squares his shoulders, which on a pigeon is mostly neck, and says: 'Kid. Grey bit. Follow.'")] }) }])
     : [L('dot', () => pick(["Forty-one. That's me. I'm the one.", "Ruth says we'll discuss it in Georgia. I don't know what Georgia is. I hope it's dark.", "I liked the pigeon. He knows a guy."]))];
   D.net = () => [N({ rat: "The netting is held to its frame by forty zip-ties, pulled tight by somebody who was paid by the tie.", all: "Mags comes up the standpipe looking like she has already filed a complaint about it. The netting is held to its frame by forty zip-ties, pulled tight by somebody who was paid by the tie." }),
     L('rat', "Zip-ties. Nobody ever budgets for taking them off. Give me a minute. Give me four."), { do: () => { setFlag('net'); sfx.yank(); } }, N("She takes four. One whole corner of the net sags open like a tent flap."),
@@ -380,7 +380,7 @@
 
   /* ---------------- leading Dot ---------------- */
   function startLead() { setVal('lead', 1); sfx.flap(); toast('<b>Dot</b> is on your tail. Lead her to the sycamore in Pocket Park.', 7000); }
-  function palLead() { const h = hazard(); if (h) return say(D.peel(h)); fade(() => { setVal('lead', 2); setFlag('home'); }); }
+  function palLead() { const h = hazard(); if (h) return doPeel(h); fade(() => { setVal('lead', 2); setFlag('home'); }); }
   function doPeel(h) { setVal('lead', 0); setVal('peel', h + ((parseInt(String(S.peel || '').slice(1)) || 0) + 1)); say(D.peel(h)); }
   const dotHome = () => flag('home') ? [RUTH[0], RUTH[2], RUTH[1] - .8, .3] : [LG().x, LG().y, LG().z, flag('dark') ? LG().yaw + PI : LG().yaw];
 
@@ -449,7 +449,7 @@
   function tickDot(dt) {
     if (!dot || !dot.g.visible) return; const g = dot.g.position, h = dotHome(); let tx = h[0], ty = h[1], tz = h[2], perch = true;
     if (peel) { peel.t += dt; const hz = peel.h === 'b' ? BILL : GLASS; if (peel.t < 2.4) { tx = lerp(peel.x, hz[0], .6); tz = lerp(peel.z, hz[1], .6); ty = lerp(peel.y, hz[2], .6); perch = false; } else if (peel.t > 12 || Math.hypot(tx - g.x, ty - g.y, tz - g.z) < .5) peel = null; }
-    else if (S.lead === 1 && !flag('home')) { const q = pigeonPos(); perch = false; if (q) { const yaw = q.yaw || 0; tx = q.x - Math.sin(yaw) * 1.7; tz = q.z - Math.cos(yaw) * 1.7; ty = q.y + .9; } else { tx = g.x; ty = g.y; tz = g.z; }
+    else if (S.lead === 1 && !flag('home') && pigeonPos()) { const q = pigeonPos(), yaw = q.yaw || 0; perch = false; tx = q.x - Math.sin(yaw) * 1.7; tz = q.z - Math.cos(yaw) * 1.7; ty = q.y + .9;
       if (MY.char === 'pigeon' && !SPEC && !paused()) { const hz = hazard(); if (hz && d2(player.x, player.z, LG().x, LG().z) > 24) doPeel(hz); else if (!hz && d2(player.x, player.z, TREE[0], TREE[1]) < 9 && d2(g.x, g.z, TREE[0], TREE[1]) < 14) setFlag('home'); } }
     const dx = tx - g.x, dy = ty - g.y, dz = tz - g.z, d = Math.hypot(dx, dy, dz);
     if (d > .06) { const stp = Math.min(d, Math.max(3, Math.min(16, d * 3.5)) * dt); npcMove(dot, g.x + dx / d * stp, g.z + dz / d * stp, g.y + dy / d * stp); if (d > .5) dot.g.rotation.y += angDiff(Math.atan2(dx, dz), dot.g.rotation.y) * Math.min(1, dt * 9); dotV = stp / Math.max(dt, .001); }
@@ -478,9 +478,9 @@
     rand(seed) { const r = mulberry(seed), ri = (n) => Math.floor(r() * n); return { spot: ri(5), ledge: ri(3), keep: ri(9) }; },
     env: { spawn: (i) => [i * 1.9 - 1.9, 33], camYaw: .08, bound: { r: 104 }, ceil: 66, edge: 'Past here it’s all one-way streets. The story stays downtown.', shadowK: .7, motes: { n: 110, col: 0xcfd8ff, size: .1, op: .35, night: 0xcfe0ff } },
     moods: {
-      neon: { top: 0x10143a, hor: 0x5a3a78, sunC: 0xb0bcff, sunI: .62, hemS: 0x9aa6ee, hemG: 0x4a3c66, hemI: 1.02, fog: 0x2a2048, fd: .0052, dir: [.35, .72, .45], stars: .12, cloud: .62, cl: 0x5c4480, bloom: .9, grade: [1.05, .98, 1.1], lamps: 1 },
+      neon: { top: 0x10143a, hor: 0x5a3a78, sunC: 0xb0bcff, sunI: .7, hemS: 0x9aa6ee, hemG: 0x4a3c66, hemI: 1.12, fog: 0x2a2048, fd: .0052, dir: [.35, .72, .45], stars: .12, cloud: .62, cl: 0x5c4480, bloom: .9, grade: [1.05, .98, 1.1], lamps: 1 },
       dark: { top: 0x070b20, hor: 0x1e2c52, sunC: 0xcad8ff, sunI: .8, hemS: 0x9cb2f2, hemG: 0x2c3650, hemI: .98, fog: 0x121a34, fd: .004, dir: [.35, .72, .45], stars: 1, cloud: .12, cl: 0x2a3660, bloom: .9, grade: [.96, 1, 1.1], lamps: .9 },
-      dawn: { top: 0x6f8fc4, hor: 0xffc49a, sunC: 0xffd2a4, sunI: 1.05, hemS: 0xffe2d2, hemG: 0x5c5c70, hemI: .9, fog: 0xe8bfae, fd: .0052, dir: [.85, .2, .3], stars: 0, cloud: .5, cl: 0xffd8c8, bloom: .7, grade: [1.05, 1, .97], lamps: .2 }
+      dawn: { top: 0x7f9fd0, hor: 0xffcfa8, sunC: 0xffd8b0, sunI: 1.15, hemS: 0xffeadc, hemG: 0x7a7488, hemI: 1.2, fog: 0xecc8b6, fd: .0048, dir: [.6, .46, .5], stars: 0, cloud: .5, cl: 0xffd8c8, bloom: .7, grade: [1.05, 1, .97], lamps: .2 }
     },
     moodFor: () => flag('home') ? 'dawn' : flag('dark') ? 'dark' : 'neon',
     audio: { scales: { neon: [220, 261.6, 293.7, 329.6, 392, 440, 523.3], dark: [196, 233.1, 261.6, 293.7, 349.2, 392, 466.2], dawn: [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3] }, timbre: 'sine', density: .24, len: 2.6, wind: .05, windF: 380, rumble: .22, birds: true },
@@ -559,6 +559,7 @@
       if (o.t === 'f' && o.k === 'home' && !SPEC) say(D.home());
       if (o.t === 's' && o.k === 'peel' && o.v) { startPeel(String(o.v)[0]); if (!local) toast(`Dot peeled off toward <b>${String(o.v)[0] === 'b' ? 'the billboard' : 'the glass bridge'}</b> and went back to her ledge.`, 7000); }
       if (o.t === 's' && o.k === 'crown' && !local && gridRefresh && sheetOpen) gridRefresh();
+      if (o.t === 's' && o.k === 'lead' && o.v === 1) peel = null;
       if (o.t === 'a' && o.l === 'bear' && !local) { toast(`<b>${esc(by || 'Someone')}</b> put a line on the map.`); newPip(); }
     },
     onSense(k) {
@@ -579,11 +580,11 @@
       if (ruth) ruth.g.visible = !gone; for (const c of sleepers) c.g.visible = !gone && !lift; if (flockIM) flockIM.visible = !gone && !lift;
       if (feaIx) { const s = SPOT[R.spot]; feaIx.p[0] = s.x; feaIx.p[2] = s.z; }
       if (netIx) { netIx.p[0] = L.net[0]; netIx.p[1] = L.y; netIx.p[2] = L.net[1]; } if (riserIx) { riserIx.p[0] = L.pipe[0]; riserIx.p[1] = L.y; riserIx.p[2] = L.pipe[1]; }
-      if (ledgeLamp) ledgeLamp.position.set(L.x + L.out[0], L.y + 2.2, L.z + L.out[1]);
+      if (ledgeLamp) ledgeLamp.position.set(L.x + L.out[0] * 1.6, L.y + 2.6, L.z + L.out[1] * 1.6);
       if (netFlap) { netFlap.visible = flag('net'); netFlap.position.set(L.net[0] + L.out[0] * .75, L.y + 1.1, L.net[1] + L.out[1] * .75); netFlap.rotation.y = Math.atan2(L.out[0], L.out[1]); }
       LINE.forEach((l, i) => { if (lineM[i]) lineM[i].visible = flag('ln' + i); });
       const cut = flag('cable'); if (billM) { billM.material.color.setHex(cut ? 0x0b0c10 : 0xffffff); billHalo.visible = !cut; billLamp.userData.i = cut ? 0 : 34; }
-      if (skyBeam) skyBeam.visible = beamHalo.visible = !flag('dark');
+      if (skyBeam) { skyBeam.visible = beamHalo.visible = !flag('dark'); roofLamp.userData.i = flag('dark') ? 7 : 30; }
       if (STN.crown) { postPal('spider', stationOn(STN.crown), CROWN[0], ROOF, CROWN[1], PI); postPal('rat', stationOn(STN.breaker), BRK[0], PITY, BRK[1], PI); }
     },
     tick(dt, t) {
@@ -606,7 +607,7 @@
       const pool = (x, z, s, c, y) => pools.push({ x, y: (y || 0) + .07, z, s, c: c || [1, .8, .52] });
 
       /* ---- facades: one tile of 8 x 8 windows per style, lit ones in the emissive map so they glow whatever the light is doing ---- */
-      const WARM = ['#ffd27a', '#ffc058', '#ffe2a8', '#ffb86a'], COOL = ['#cfe6ff', '#bfe0ff', '#fff2d8', '#9fc8ff'], MIX = ['#ffd27a', '#cfe6ff', '#ffe2a8', '#8fb4ff', '#ffc058'];
+      const WARM = ['#eebc62', '#e8a84c', '#f0cc90', '#e89e54'], COOL = ['#a8c4ea', '#9cbce6', '#ecdcb8', '#86a8e4'], MIX = ['#eebc62', '#a8c4ea', '#f0cc90', '#7f9fe0', '#e8a84c'];
       const facade = (wall, pane, lits, frac, seed) => { const r = mulberry(seed), n = 8, W = 512, c = W / n, cells = []; for (let i = 0; i < n * n; i++) cells.push([r() < frac ? lits[Math.floor(r() * lits.length)] : null, r()]);
         const tx = (emi) => canvasTex(W, W, (q) => { q.fillStyle = emi ? '#000' : wall; q.fillRect(0, 0, W, W); if (!emi) { q.fillStyle = 'rgba(0,0,0,.18)'; for (let j = 0; j < n; j++) q.fillRect(0, j * c + c - 5, W, 5); q.fillStyle = 'rgba(255,255,255,.08)'; for (let j = 0; j < n; j++) q.fillRect(0, j * c, W, 3); }
           cells.forEach((k, i) => { const x = (i % n) * c + c * .22, y = Math.floor(i / n) * c + c * .2, w = c * .56, h = c * .56; if (emi) { if (!k[0]) return; q.fillStyle = k[0]; q.fillRect(x, y, w, h); q.fillStyle = 'rgba(0,0,0,.5)'; q.fillRect(x, y, w, h * k[1] * .6); q.fillRect(x + w / 2 - 1.5, y, 3, h); } else { q.fillStyle = k[0] ? '#8a7a58' : pane; q.fillRect(x, y, w, h); q.fillStyle = 'rgba(255,255,255,.12)'; q.fillRect(x - 3, y + h, w + 6, 4); } }); }, REP);
@@ -619,12 +620,12 @@
       /* the rest of the city: a solid wall of it past the ring road, and a skyline beyond that */
       { const ring = []; for (let x = -100; x < 100; x += 20) { ring.push([x + 1, x + 19, -110, -86]); ring.push([x + 1, x + 19, 86, 110]); } for (let z = -80; z < 80; z += 20) { ring.push([-124, -100, z + 1, z + 19]); ring.push([100, 124, z + 1, z + 19]); }
         ring.forEach((r) => { const h = 10 + Math.floor(rnd() * 6) * 4; slab(r[0], r[1], r[2], r[3], 0, h, ST.far); block(r[0], r[1], r[2], r[3], h); });
-        const far = []; for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + rr(-.05, .05), d = rr(134, 168), h = rr(26, 70); far.push({ x: Math.cos(a) * d, y: h / 2, z: Math.sin(a) * d, sx: rr(14, 24), sy: h, sz: rr(14, 24), ry: rr(0, 1) }); } inst(box, ST.far, far, { cast: false, recv: false }); }
+        const far = []; for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + rr(-.05, .05), d = rr(134, 168), h = rr(26, 70); far.push({ x: Math.cos(a) * d, y: h / 2, z: Math.sin(a) * d, sx: rr(14, 24), sy: h, sz: rr(14, 24), ry: rr(0, 1) }); } inst(box, [ST.far, ST.far, roofM, roofM, ST.far, ST.far], far, { cast: false, recv: false }); }
 
       /* ---- the Meridian: three glass steps, a lobby with no front wall, a cellar, a crown, a beam ---- */
       merM = (() => { const r = mulberry(77), W = 512, n = 8, c = W / n, cells = []; for (let i = 0; i < 64; i++) cells.push([r() < .22, r()]);
-        const tx = (emi) => canvasTex(W, W, (q) => { q.fillStyle = emi ? '#1a3048' : '#3f7298'; q.fillRect(0, 0, W, W); cells.forEach((k, i) => { const x = (i % n) * c, y = Math.floor(i / n) * c; if (emi) { if (k[0]) { q.fillStyle = k[1] < .5 ? '#d8ecff' : '#a8cef4'; q.fillRect(x + 6, y + 8, c - 12, c - 14); } } else { q.fillStyle = k[1] < .5 ? '#3c6e96' : '#4680aa'; q.fillRect(x + 3, y + 3, c - 6, c - 6); } }); q.fillStyle = emi ? '#000' : '#1e3e5a'; for (let j = 0; j <= n; j++) { q.fillRect(0, j * c - 2, W, 4); q.fillRect(j * c - 2, 0, 4, W); } }, REP);
-        return new THREE.MeshLambertMaterial({ map: tx(false), emissiveMap: tx(true), emissive: 0xffffff, emissiveIntensity: 1.1 }); })();
+        const tx = (emi) => canvasTex(W, W, (q) => { q.fillStyle = emi ? '#1a3048' : '#3f7298'; q.fillRect(0, 0, W, W); cells.forEach((k, i) => { const x = (i % n) * c, y = Math.floor(i / n) * c; if (emi) { if (k[0]) { q.fillStyle = k[1] < .5 ? '#a8c8ec' : '#7fa8d4'; q.fillRect(x + 6, y + 8, c - 12, c - 14); } } else { q.fillStyle = k[1] < .5 ? '#3c6e96' : '#4680aa'; q.fillRect(x + 3, y + 3, c - 6, c - 6); } }); q.fillStyle = emi ? '#000' : '#1e3e5a'; for (let j = 0; j <= n; j++) { q.fillRect(0, j * c - 2, W, 4); q.fillRect(j * c - 2, 0, 4, W); } }, REP);
+        return new THREE.MeshLambertMaterial({ map: tx(false), emissiveMap: tx(true), emissive: 0xffffff, emissiveIntensity: .9 }); })();
       const terrM = M(0x5a6280), [T1, T2, T3] = TIER;
       slab(-18, -7, -66, -28, 0, 22, merM, terrM); slab(7, 18, -66, -28, 0, 22, merM, terrM); slab(-7, 7, -66, -36, 0, 22, merM, terrM); slab(-7, 7, -36, -28, 6, 22, merM, terrM); slab(T2[0], T2[1], T2[2], T2[3], 22, 36, merM, terrM); slab(T3[0], T3[1], T3[2], T3[3], 36, ROOF, merM, M(0x4c5270));
       block(-18, -7, -66, -28, 22, { bot: -1 }); block(7, 18, -66, -28, 22, { bot: -1 }); block(-7, 7, -66, -36, 22, { bot: -1 }); block(-7, 7, -36, -28, 22, { bot: 6 }); block(T2[0], T2[1], T2[2], T2[3], 36, { bot: 21 }); block(T3[0], T3[1], T3[2], T3[3], ROOF, { bot: 35 });
@@ -635,7 +636,7 @@
       for (let i = 0; i < 9; i++) { const zm = zoneM[i] = Basic(0xffd060), zx = [-8.6, 0, 8.6][i % 3], zz = [-56.6, -47, -37.4][Math.floor(i / 3)]; for (let j = -1; j <= 1; j++) { const a = j * 2.1; scene.add(i === 4 ? mesh(box, zm, zx + Math.sin(a) * 2.5, ROOF + 1.7, zz + Math.cos(a) * 2.5 - 1, .3, 3.4, .3) : mesh(box, zm, zx + (i % 3 === 1 ? j * .9 : 0), ROOF + 1.7, zz + (i % 3 === 1 ? 0 : j * .9), .3, 3.4, .3)); } }
       scene.add(mesh(cyl, 0x39405a, BEAMC[0], ROOF + .5, BEAMC[1], 1.7, 1, 1.7), mesh(cyl, 0x8a92a8, 0, ROOF + 5, -44.2, .14, 10, .14));
       const beacon = mesh(sph, Basic(0xff2a2a), 0, ROOF + 10.2, -44.2, .34); scene.add(beacon);
-      beamHalo = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), Basic(0xe4eeff)); beamHalo.rotation.x = -PI / 2; beamHalo.position.set(BEAMC[0], ROOF + 1.02, BEAMC[1]); scene.add(beamHalo);
+      beamHalo = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), Basic(0x9fb2ea)); beamHalo.rotation.x = -PI / 2; beamHalo.position.set(BEAMC[0], ROOF + 1.02, BEAMC[1]); scene.add(beamHalo);
       skyBeam = beam(BEAMC[0], ROOF + 1, BEAMC[1], 1.3, 6, 130, 0xcfe2ff, .5, PI, 0);
       /* netting over every terrace: solid to a pigeon, nothing at all to a spider or a rat */
       { const nt = canvasTex(64, 64, (q) => { q.clearRect(0, 0, 64, 64); q.strokeStyle = 'rgba(225,232,255,.95)'; q.lineWidth = 2.5; q.beginPath(); q.moveTo(0, 0); q.lineTo(64, 64); q.moveTo(64, 0); q.lineTo(0, 64); q.stroke(); }, REP), nm = Basic(0xb8c2e0, { map: nt, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false });
@@ -646,7 +647,7 @@
         strip(10, 14, -62, -32, 36, 1, 0); strip(-14, -10, -62, -32, 36, -1, 0); strip(-10, 10, -62, -58, 36, 0, -1); strip(-10, 10, -36, -32, 36, 0, 1);
         netFlap = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.2), Basic(0xe8eeff, { map: nt, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false })); netFlap.rotation.order = 'YXZ'; netFlap.rotation.x = -.7; netFlap.visible = false; scene.add(netFlap); }
       for (const L of LEDGE) { scene.add(mesh(box, 0x39405a, L.x - L.out[0] * .2 + L.out[1] * 1.5, L.y + .35, L.z - L.out[1] * .2 + L.out[0] * 1.5, .9, .7, .9), mesh(cyl, 0xc8402f, L.pipe[0], L.y + .5, L.pipe[1], .2, 1, .2), mesh(cyl, 0xd8b24a, L.pipe[0], L.y + 1.05, L.pipe[1], .3, .12, .3)); }
-      ledgeLamp = lamp(0, 0, 0, 0xfff0d0, 12, 11);
+      ledgeLamp = lamp(0, 0, 0, 0xfff0d0, 2.6, 9);
       /* the lobby */
       scene.add(mesh(box, Basic(0xb88a50), 0, 3, -35.92, 13.6, 5.6, .1), mesh(box, 0x5a4636, DESK[0], .52, DESK[1], 5, 1.04, 1.2), mesh(box, 0xd8c8a8, DESK[0], 1.07, DESK[1], 5.2, .08, 1.4), mesh(box, Basic(0xffe2a8), DESK[0], .62, DESK[1] + .62, 4.6, .12, .04), mesh(box, 0xf6f2e6, DESK[0] + .7, 1.13, DESK[1] + .1, .5, .02, .36), mesh(cyl, 0x4a7a8a, DESK[0] - 1.4, 1.3, DESK[1], .1, .42, .1));
       { const s = sign(['MERIDIAN', 'Illuminate Your Ambition'], 8, 1.9, '#2a2016', '#f6d890', 56, 'Helvetica, Arial, sans-serif'); s.position.set(0, 4.3, -35.85); scene.add(s); for (const x of [-4.5, 0, 4.5]) scene.add(mesh(cyl, Basic(0xfff0c8), x, 5.96, -31.5, .35, .05, .35)); }
@@ -655,12 +656,12 @@
       for (const x of [-4.6, 4.6]) scene.add(mesh(cyl, 0x8a2a3a, x, .95, -28.4, .05, 3.2, .05, 0, 0, PI / 2));
       scene.add(mesh(box, Basic(0xf6f2e6), 3.12, .8, -28.34, .02, .26, .26), mesh(box, Basic(0x2a4a8a), 3.135, .82, -28.34, .02, .12, .2));
       { const s = sign(['PARDON OUR PROGRESS', 'Lobby frontage arriving soon'], 2.6, 1.3, '#f2ecd8', '#3a2a22', 44, 'Helvetica, Arial, sans-serif'); s.position.set(-5, 1.5, -27.2); s.rotation.y = .3; scene.add(s, mesh(cyl, 0x4a4a52, -5, .45, -27.25, .04, .9, .04)); addCol(-5, -27.2, .3, { top: 2 }); }
-      lamp(0, 4.6, -31.4, 0xffe2b8, 34, 22); pool(0, -30.5, 12, [1, .86, .62]);
-      walt = npc('walt', K.human({ shirt: 0x3d4f7c, pants: 0x2a3148, hat: 'cap', hatCol: 0x2c3a60, skin: 0xc6936c, hair: 0xc0c0c0, glasses: 1 }), DESK[0], DESK[1] - 1.25, 0, { y: -.42, talk: () => D.walt(), reach: 4.4, noCol: true, h: 2.2, barks: ["Seven letters. 'Travels by night.'", "Thursday. Grand opening's Thursday.", "Quiet tonight. Apart from all of it."] });
+      lamp(0, 4.6, -31.4, 0xffe2b8, 15, 22); pool(0, -30.5, 9, [1, .86, .62]);
+      walt = npc('walt', K.human({ shirt: 0x3d4f7c, pants: 0x2a3148, hat: 'cap', hatCol: 0x2c3a60, skin: 0xc6936c, hair: 0xc0c0c0, glasses: 1 }), DESK[0], DESK[1] - 1.25, 0, { y: -.42, talk: () => D.walt(), reach: 4.4, noCol: true, h: 3, barks: ["Seven letters. 'Travels by night.'", "Thursday. Grand opening's Thursday.", "Quiet tonight. Apart from all of it."] });
       walt.tick = (dt, t, st) => { st.hold = held('key') ? 2 : 0; st.down = !speaking('walt') && st.look === 0; };
       ix({ id: 'desk', at: [DESK[0], 1.1, DESK[1] + 1], r: 3.6, label: 'Give Walt the door-hanger', when: () => holding('hanger'), act: () => { consume('hanger'); say(D.hanger()); }, col: 0xff9a5a });
       ix({ id: 'pledge', at: [3.6, -27.5], r: 2.4, label: 'Read the sticker', when: () => !S.clues.includes('pledge'), act: () => say(D.pledge) });
-      station({ id: 'key', at: KEY, r: 1.9, skill: 'carry', label: 'Where Walt can see · Frankie', manual: true, dy: 2.4, when: () => S.st === 2 && flag('hanger') && !flag('dark') });
+      station({ id: 'key', at: KEY, r: 1.9, skill: 'carry', label: 'Desk · Frankie', manual: true, dy: 2.4, when: () => S.st === 2 && flag('hanger') && !flag('dark') });
       /* the plaza */
       { scene.add(mesh(box, 0x1c2030, -13, 1.7, -17, 1, 3.4, .34)); const s = sign(['LUMINANCE', 'A Celebration of Arrival', 'nightly · dusk to dawn'], .86, 1.7, '#141a3a', '#ffb0e6', 78, 'Helvetica, Arial, sans-serif'); s.position.set(-13, 2.2, -16.82); scene.add(s); addCol(-13, -17, .6);
         ix({ id: 'kiosk', at: [-13, -15.4], r: 2.6, label: 'Read the screen', when: () => !S.clues.includes('schedule'), act: () => say(D.kiosk) }); pool(-13, -15.5, 6, [1, .6, .9]);
@@ -681,7 +682,7 @@
         lamp(-3, py + 4.4, -54, 0xffe6c0, 34, 24); lamp(7, py + 4, -48, 0xbfe0ff, 16, 16); }
       /* the roof */
       scene.add(mesh(box, 0x39405a, CONSOLE[0], ROOF + .55, CONSOLE[1], .9, 1.1, .6), mesh(box, 0x2a3040, CONSOLE[0], ROOF + 1.5, CONSOLE[1] + .05, 1.2, .1, .9), mesh(box, Basic(0x9fe0ff), CONSOLE[0], ROOF + 1.05, CONSOLE[1] - .31, .7, .5, .04), mesh(box, 0x4a5068, 5, ROOF + .6, -40, 2.4, 1.2, 1.6), mesh(box, 0x4a5068, -7, ROOF + .5, -52, 1.6, 1, 2.2));
-      addCol(CONSOLE[0], CONSOLE[1], .6, { bot: ROOF - 1 }); lamp(-4, ROOF + 3, -41, 0xbfe0ff, 24, 20);
+      addCol(CONSOLE[0], CONSOLE[1], .6, { bot: ROOF - 1 }); roofLamp = lamp(1.5, ROOF + 3.6, -46, 0xcfe2ff, 30, 30);
       ix({ id: 'console', at: [CONSOLE[0], ROOF, CONSOLE[1] - 1.1], r: 2.8, label: () => canUse('eyes') ? 'The crown console' : 'Call the zones to Pim', col: 0xff9a5a, when: () => S.st === 2 && !flag('grid') && (canUse('eyes') || !isPlayed('spider')), act: () => { if (seenConsole) return openGrid(); seenConsole = true; say(D.console()); } });
       station({ id: 'crown', at: [CROWN[0], ROOF, CROWN[1]], r: 1.8, skill: 'eyes', label: 'Console · Pim', when: () => S.st === 2 && flag('grid') && !flag('dark') });
       scene.add(mesh(box, 0x5a6280, 9.2, ROOF + .45, -51.5, 1.1, .9, 1.1), mesh(box, 0x8a8478, 6.4, ROOF + .08, -53, 1.6, .16, 1.2), mesh(box, 0x2a2e3a, 5.2, ROOF + .5, -53, .2, .3, .3), mesh(cyl, 0x2a2e3a, 5.2, ROOF + .25, -53, .04, .5, .04), mesh(sph, Basic(0xff4040), 5.32, ROOF + .58, -52.9, .04));
@@ -727,17 +728,17 @@
         ix({ id: 'hangerAsk', at: [TABLE[0] - .7, TABLE[1] + 1.7], r: 2.4, label: 'Ask Frankie to fly one to Walt', col: 0xff9a5a, when: () => S.st === 2 && !flag('hanger') && !isPlayed('pigeon'), act: () => say([N("You explain it to Frankie in small words. Frankie explains it back in more words, takes a door-hanger off the stack, and is over Main Street before he has finished the sentence."), { do: () => consume('hanger') }].concat(D.hanger())) }); }
 
       /* ---- Dot, the feather, the ledge ---- */
-      dot = npc('dot', mkWarbler({ s: 1.3, dot: 0x4a4630 }), LEDGE[0].x, LEDGE[0].z, 0, { y: LEDGE[0].y, talk: () => D.dot(), reach: 6.5, label: 'Dot', noCol: true, h: 1, when: () => S.lead !== 1 || flag('home') }); dot.g.visible = false;
+      dot = npc('dot', mkWarbler({ s: 1.12, dot: 0x4a4630 }), LEDGE[0].x, LEDGE[0].z, 0, { y: LEDGE[0].y, talk: () => D.dot(), reach: 6.5, label: 'Dot', noCol: true, h: 1, when: () => S.lead !== 1 || flag('home') || !isPlayed('pigeon') }); dot.g.visible = false;
       dot.tick = (dt, t, st) => { st.fly = dotFly; st.speed = dotV; st.daze = !flag('dark'); };
       netIx = ix({ id: 'net', at: [0, 22, 0], r: 4.2, label: () => canUse('gnaw') ? 'Gnaw the zip-ties' : 'The netting', when: () => S.st === 3 && !flag('net'), act: () => gnawNet() });
       feaIx = ix({ id: 'feather', at: [0, 0], r: 3.4, label: 'A feather', col: 0xe8ff9a, when: () => flag('fix1') && !flag('feather'), act: () => say(D.feather()) });
       { const fm = mesh(sph, Basic(0xd8f080), 0, .25, 0, .08, .02, .3, 0, .6, .2); scene.add(fm); WORLD.anim.push((dt, t) => { fm.visible = flag('fix1') && !flag('feather'); if (fm.visible) { fm.position.set(feaIx.p[0], .3 + Math.sin(t * 2) * .05, feaIx.p[2]); fm.rotation.y = t * .6; } }); }
 
       /* ---- silk: anchors, lines, and the web on the glass ---- */
-      { const silk = Basic(0xeef6ff), wt = canvasTex(128, 128, (q) => { q.clearRect(0, 0, 128, 128); q.strokeStyle = 'rgba(240,248,255,.95)'; q.lineWidth = 3; q.beginPath(); q.moveTo(0, 0); q.lineTo(128, 128); q.moveTo(128, 0); q.lineTo(0, 128); q.moveTo(64, 0); q.lineTo(0, 64); q.lineTo(64, 128); q.lineTo(128, 64); q.closePath(); q.stroke(); }, REP);
+      { const silk = Basic(0xb9c6de), wt = canvasTex(128, 128, (q) => { q.clearRect(0, 0, 128, 128); q.strokeStyle = 'rgba(240,248,255,.95)'; q.lineWidth = 3; q.beginPath(); q.moveTo(0, 0); q.lineTo(128, 128); q.moveTo(128, 0); q.lineTo(0, 128); q.moveTo(64, 0); q.lineTo(0, 64); q.lineTo(64, 128); q.lineTo(128, 64); q.closePath(); q.stroke(); }, REP);
         LINE.forEach((l, i) => { const a = l.a, b = l.b; for (const p of [a, b]) scene.add(mesh(new THREE.TorusGeometry(.17, .045, 6, 12), 0xd0d6e6, p[0], p[1] + .2, p[2]));
-          if (l.glass) { wt.repeat.set(10, 2); const wm = Basic(0xffffff, { map: wt, transparent: true, opacity: .92, side: THREE.DoubleSide, depthWrite: false }), w1 = new THREE.Mesh(new THREE.PlaneGeometry(24, 4), wm), w2 = w1.clone(), w3 = new THREE.Mesh(new THREE.PlaneGeometry(6, 24), wm); w1.rotation.y = PI / 2; w1.position.set(SKY[0] - .06, 11, 0); w2.rotation.y = PI / 2; w2.position.set(SKY[1] + .06, 11, 0); w3.rotation.x = -PI / 2; w3.position.set(49, SKY[5] + .05, 0); lineM[i] = group(w1, w2, w3); }
-          else { const len = Math.abs(b[0] - a[0]), mx_ = (a[0] + b[0]) / 2; lineM[i] = group(mesh(cyl, silk, mx_, a[1] + .04, a[2], .05, len, .05, 0, 0, PI / 2)); for (let x = Math.min(a[0], b[0]) + .8; x < Math.max(a[0], b[0]); x += 1.6) lineM[i].add(mesh(sph, silk, x, a[1] + .04, a[2], .09)); addPlat({ x0: Math.min(a[0], b[0]) - .25, x1: Math.max(a[0], b[0]) + .25, z0: a[2] - .8, z1: a[2] + .8, y: a[1], step: .6, get on() { return !!S && flag('ln' + i); } }); }
+          if (l.glass) { wt.repeat.set(10, 2); const wm = Basic(0xffffff, { map: wt, transparent: true, opacity: .92, side: THREE.DoubleSide, depthWrite: false }), w1 = new THREE.Mesh(new THREE.PlaneGeometry(24, 4), wm), w2 = w1.clone(), wt2 = wt.clone(), w3 = new THREE.Mesh(new THREE.PlaneGeometry(6, 24), Basic(0xffffff, { map: wt2, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false })); wt2.repeat.set(2.5, 10); wt2.needsUpdate = true; w1.rotation.y = PI / 2; w1.position.set(SKY[0] - .06, 11, 0); w2.rotation.y = PI / 2; w2.position.set(SKY[1] + .06, 11, 0); w3.rotation.x = -PI / 2; w3.position.set(49, SKY[5] + .05, 0); lineM[i] = group(w1, w2, w3); }
+          else { const len = Math.abs(b[0] - a[0]), mx_ = (a[0] + b[0]) / 2; lineM[i] = group(mesh(cyl, silk, mx_, a[1] + .03, a[2], .028, len, .028, 0, 0, PI / 2)); for (let x = Math.min(a[0], b[0]) + .8; x < Math.max(a[0], b[0]); x += 1.6) lineM[i].add(mesh(sph, silk, x, a[1] + .03, a[2], .055)); addPlat({ x0: Math.min(a[0], b[0]) - .25, x1: Math.max(a[0], b[0]) + .25, z0: a[2] - .8, z1: a[2] + .8, y: a[1], step: .6, get on() { return !!S && flag('ln' + i); } }); }
           lineM[i].visible = false; scene.add(lineM[i]);
           for (const [e, p] of [['a', a], ['b', b]]) ix({ id: 'an' + i + e, at: [p[0], p[1], p[2]], r: 2.8, col: 0xe8f0ff, label: () => !flag('ln' + i) ? (canUse('silk') ? (l.glass ? 'Web the glass' : 'String a line') : 'A silk anchor') : canUse('silk') ? 'Pluck the line' : 'Ask Pim to pluck the line', when: () => flag('met') && (!flag('ln' + i) || searching()),
             act: () => flag('ln' + i) ? takeBearing('s', i) : needs('silk', () => { if (l.glass) return say(D.web()); setFlag('ln' + i); sfx.yank(); say(D.strung(i)); }, { call: "A silk anchor, rated for exactly one spider.", npc: [N("You point at the anchor. Pim is already looking at it with her head on one side, the way a jeweller looks at a ring somebody else made.")] }) }); });
@@ -770,7 +771,7 @@
       { const ad = canvasTex(512, 256, (q) => { const gr = q.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#d8ffe8'); gr.addColorStop(.6, '#8fe0b0'); gr.addColorStop(1, '#2f7a52'); q.fillStyle = gr; q.fillRect(0, 0, 512, 256); q.fillStyle = '#1f5a3c'; for (let i = 0; i < 16; i++) { const x = i * 34 + (i % 3) * 6, h = 60 + (i * 37) % 50; q.beginPath(); q.moveTo(x, 256); q.lineTo(x + 20, 256 - h); q.lineTo(x + 40, 256); q.fill(); }
           q.fillStyle = '#0f3a28'; q.textAlign = 'center'; q.font = '700 44px Helvetica, Arial, sans-serif'; q.fillText('VERDANT SYSTEMS', 256, 70); q.font = 'italic 600 34px Georgia, serif'; q.fillText('The Cloud Has A Home.', 256, 122); q.font = '600 17px Helvetica, Arial, sans-serif'; q.fillStyle = '#f2fff6'; q.fillText('NOW LEASING · ROUTE 9', 256, 238); });
         billM = new THREE.Mesh(new THREE.PlaneGeometry(14, 7), Basic(0xffffff, { map: ad })); billM.rotation.y = PI / 2; billM.position.set(BILL[0] + .16, BILL[2], BILL[1]); scene.add(billM, mesh(box, 0x20242e, BILL[0], BILL[2], BILL[1], .3, 7.3, 14.3)); for (const z of [-5, 0, 5]) scene.add(mesh(box, 0x3a3e4c, BILL[0] - .3, 15.3, BILL[1] + z, .2, 2.6, .2));
-        billHalo = new THREE.Mesh(new THREE.PlaneGeometry(19, 11), glow(0x7fffb8, .16)); billHalo.rotation.y = PI / 2; billHalo.position.set(BILL[0] + .4, BILL[2], BILL[1]); scene.add(billHalo); billLamp = lamp(BILL[0] + 8, 16, BILL[1], 0x9fffc8, 34, 46);
+        billHalo = new THREE.Mesh(new THREE.PlaneGeometry(17, 9.6), glow(0x7fffb8, .05)); billHalo.rotation.y = PI / 2; billHalo.position.set(BILL[0] + .4, BILL[2], BILL[1]); scene.add(billHalo); billLamp = lamp(BILL[0] + 8, 16, BILL[1], 0x9fffc8, 34, 46);
         scene.add(mesh(box, 0x8a90a0, CABLE[0], 14.5, CABLE[1], .8, 1, .5), mesh(sph, Basic(0xff4040), CABLE[0] + .2, 14.8, CABLE[1] - .27, .05), mesh(cyl, 0x2a2e3a, (CABLE[0] + BILL[0]) / 2, 14.12, CABLE[1], .09, BILL[0] - CABLE[0], .09, 0, 0, PI / 2)); addCol(CABLE[0], CABLE[1], .6, { bot: 13 });
         ix({ id: 'cable', at: [CABLE[0], 14, CABLE[1] - 1.2], r: 2.8, col: 0xff9a5a, label: () => canUse('gnaw') ? 'Gnaw the cable' : 'The junction box', when: () => flag('met') && !flag('cable'), act: () => needs('gnaw', () => say(D.cable()), { call: "A conduit, warm and humming. That's teeth work, and you haven't the teeth.", npc: [N("You whistle down into the alley. A minute later Mags comes over the parapet looking like she walked up the inside of the wall, which she did.")] }) });
         ix({ id: 'ad', at: [-37.8, 24], r: 3, label: 'Look up', col: 0x9fd0ff, when: () => !S.disc.includes('ad'), act: () => discover('ad') });
@@ -804,7 +805,7 @@
         for (const [x, z, ax, az] of L) { lampPole.push({ x, y: 3, z, sx: .09, sy: 6, sz: .09 }, { x: x + ax * .7, y: 5.95, z: z + az * .7, sx: ax ? 1.4 : .1, sy: .1, sz: az ? 1.4 : .1 }); lampHead.push({ x: x + ax * 1.4, y: 5.85, z: z + az * 1.4, s: .26, c: [1, .86, .6] }); pool(x + ax * 2.4, z + az * 2.4, 15); addCol(x, z, .2, { top: 6 }); }
         for (const [x, z] of [[-18, -10], [18, -10], [-20, -22], [20, -22]]) { lampPole.push({ x, y: 2, z, sx: .08, sy: 4, sz: .08 }); lampHead.push({ x, y: 4.1, z, s: .3, c: [.8, .9, 1] }); pool(x, z, 12, [.75, .88, 1]); addCol(x, z, .2, { top: 4 }); } }
       inst(box, M(0x9aa0b4), kerb, { cast: false }); inst(box, M(0xffffff), paint, { cast: false }); inst(box, M(0x2c303c), lampPole); inst(sph, Basic(0xffffff), lampHead, { cast: false, recv: false }); inst(box, M(0x4c5268), iron); inst(box, M(0xffffff), roofBits, { cast: false }); inst(box, Basic(0xffffff, { transparent: true, opacity: .5 }), skylights, { cast: false, recv: false });
-      poolM = Basic(0xffffff, { map: DOT, transparent: true, opacity: .26, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); { const q = new THREE.PlaneGeometry(1, 1); q.rotateX(-PI / 2); const im = inst(q, poolM, pools, { cast: false, recv: false }); im.renderOrder = 1; }
+      poolM = Basic(0xffffff, { map: DOT, transparent: true, opacity: .34, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); { const q = new THREE.PlaneGeometry(1, 1); q.rotateX(-PI / 2); const im = inst(q, poolM, pools, { cast: false, recv: false }); im.renderOrder = 1; }
       { const T = treeTemplates(), tr = { oak3: [], oak4: [], birch0: [] }, spots = [[-16, -12], [16, -12], [-16, -24], [16, -24], [-70, 9.6], [-30.5, 62], [30.5, -62], [56, 9.6], [70, -9.6], [-46, -9.6], [-10.5, 36], [10.5, 37], [-38, 30], [38, -44], [84.5, 30], [-84.5, -30]];
         spots.forEach(([x, z], i) => { if (isStreet(x, z)) return; const k = ['oak3', 'birch0', 'oak4'][i % 3], s = rr(1.05, 1.45); tr[k].push({ x, y: -.1, z, s, ry: rnd() * 6 }); addCol(x, z, .4, { top: 3 }); }); for (const k in tr) if (tr[k].length) inst(T[k], VMAT, tr[k]); }
       { const cars = [], P = 2 * (180 + 152), at = (u) => { let s = ((u % 1) + 1) % 1 * P; if (s < 180) return [-90 + s, 76, PI / 2]; s -= 180; if (s < 152) return [90, 76 - s, PI]; s -= 152; if (s < 180) return [90 - s, -76, -PI / 2]; s -= 180; return [-90, -76 + s, 0]; };
@@ -819,10 +820,10 @@
 
       /* ---- everything that glows, breathing with the show and going out with it ---- */
       WORLD.anim.push((dt, t) => { const lit = !flag('dark'), Lk = moodNow ? moodNow.lamps : 1, hue = (t * .04) % 1;
-        merM.emissiveIntensity += ((lit ? 1.15 + Math.sin(t * 1.7) * .15 : .06) - merM.emissiveIntensity) * Math.min(1, dt * 1.3); if (lit) merM.emissive.setHSL(hue, .5, .68); else merM.emissive.setHex(0xffffff);
+        merM.emissiveIntensity += ((lit ? .92 + Math.sin(t * 1.7) * .12 : .06) - merM.emissiveIntensity) * Math.min(1, dt * 1.3); if (lit) merM.emissive.setHSL(hue, .5, .68); else merM.emissive.setHex(0xffffff);
         bandM.color.setHSL((hue + .1) % 1, lit ? .85 : .1, lit ? .62 : .05); for (let i = 0; i < 9; i++) { const on = lit && (S.crown >> i & 1); zoneM[i].color.setHSL((hue + .3 + i * .06) % 1, on ? .85 : .2, on ? .64 : .07); }
         beacon.visible = (t % 1.6) < 1.1; if (lit) skyBeam.material.uniforms.op.value = .44 + Math.sin(t * .9) * .06;
-        for (const m of facades) m.emissiveIntensity = .3 + .7 * Lk; poolM.opacity = .26 * Lk; if (!flag('cable')) billM.material.color.setScalar(.93 + Math.sin(t * 47) * .03 + (Math.sin(t * 3.3) > .97 ? -.3 : 0)); });
+        for (const m of facades) m.emissiveIntensity = .3 + .7 * Lk; poolM.opacity = .34 * Lk; if (!flag('cable')) billM.material.color.setScalar(.93 + Math.sin(t * 47) * .03 + (Math.sin(t * 3.3) > .97 ? -.3 : 0)); });
     }
   });
 })();
