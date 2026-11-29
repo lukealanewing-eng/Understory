@@ -110,7 +110,8 @@ Noise and maths: `fbm`, `vnoise`, `hash2`, `sstep`, `smooth`, `lerp`, `clamp`, `
 
 Solids:
 - `addCol(x, z, r, { top, bot, low })` — a circular pillar. `low: true` lets burrowers through.
-- `block(x0, x1, z0, z1, top, { bot, low, climb: false, step, noCam })` — a box with walls and a walkable top; `.on = false` opens it.
+- `block(x0, x1, z0, z1, top, { bot, low, climb: false, step, noCam, pass: [charKeys] })` — a box with walls and a walkable top;
+  `.on = false` opens it; characters listed in `pass` walk through its walls (netting, grilles).
 - `addPlat({ x, z, r, y } | { x0, x1, z0, z1, y, only: [charKeys], step })` — a floor with no walls (`y` may be a getter).
 
 ## Things in the world

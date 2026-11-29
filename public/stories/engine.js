@@ -146,17 +146,17 @@ const DIRS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', '
 const dirName = (dx, dz) => DIRS[((Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) % 8) + 8) % 8];
 
 /* ---------------- colliders: circles in a grid, optionally only between two heights ---------------- */
-function collide(p, pr, under) {
+function collide(p, pr, under, who) {
   const cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL); let hit = null;
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     const a = COLS.get((cx + i) + ',' + (cz + j)); if (!a) continue;
     for (const c of a) { if (!c.on || (under && c.low) || (c.top !== undefined && p.y > c.top) || (c.bot !== undefined && p.y + .5 < c.bot)) continue; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + pr; if (d < m && d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } }
   }
-  for (const b of BOXES) { if (!b.on || (under && b.low) || p.y >= b.top - (b.step || .5) || p.y + .6 < b.bot) continue;
+  for (const b of BOXES) { if (!b.on || (under && b.low) || (b.pass && b.pass.includes(who || MY.char)) || p.y >= b.top - (b.step || .5) || p.y + .6 < b.bot) continue;
     if (p.x > b.x0 - pr && p.x < b.x1 + pr && p.z > b.z0 - pr && p.z < b.z1 + pr) { const dl = p.x - (b.x0 - pr), dr = (b.x1 + pr) - p.x, dn = p.z - (b.z0 - pr), df = (b.z1 + pr) - p.z, m = Math.min(dl, dr, dn, df); if (m === dl) p.x = b.x0 - pr; else if (m === dr) p.x = b.x1 + pr; else if (m === dn) p.z = b.z0 - pr; else p.z = b.z1 + pr; hit = b; } }
   return hit;
 }
-/* solid boxes: walls on the sides, a floor on top. block(x0, x1, z0, z1, top, { bot, low, climb, step, noCam }).
+/* solid boxes: walls on the sides, a floor on top. block(x0, x1, z0, z1, top, { bot, low, climb, step, noCam, pass: [charKeys] }).
    low: burrowers pass underneath. climb: false stops climbers. Set .on = false to open it. */
 const BOXES = [];
 function block(x0, x1, z0, z1, top, o) { const b = Object.assign({ x0, x1, z0, z1, top, bot: -1e9, on: true }, o || {}); BOXES.push(b); b.plat = addPlat({ x0, x1, z0, z1, y: top, step: b.step || .5, get on() { return b.on; } }); return b; }
@@ -479,7 +479,7 @@ let started = false, busy = false, SPEC = false, specId = null, senseCD = 0;
 const player = { x: 0, z: 0, y: 0, vy: 0, yaw: 2.6, pitch: 0, air: false, under: false, mode: 'land', c: null, g: null, sp: 0, flaps: 0, actT: 0, st: {} };
 const cam = { yaw: .5, pitch: .24, dist: 6.4, pos: new THREE.Vector3(), tgt: new THREE.Vector3(), snap: true };
 function makePlayer(ch) { if (player.g) scene.remove(player.g); const c = LV.chars[ch].make(), g = new THREE.Group(); g.add(c.g); player.sh = blobShadow(.9); if (LV.env.sea) player.sh.visible = false; g.add(player.sh); player.c = c; player.g = g; player.mound = mesh(GEO.sph, new THREE.MeshLambertMaterial({ color: LV.env.moundCol || 0xf4f6fa, flatShading: true }), 0, .05, 0, .55, .26, .55); player.mound.visible = false; g.add(player.mound); player.flying = player.burrow = false; player.wall = player.ride = null; scene.add(g); g.visible = !SPEC; }
-function placePlayer(x, z, y) { player.x = x; player.z = z; const ch = CH(), wy = waterY(), gh = heightAt(x, z); player.under = !!LV.env.sea; player.y = y !== undefined ? y : LV.env.sea ? gh + 1.2 : Math.max(gh, wy - ch.draft); player.vy = 0; player.air = false; cam.snap = true; }
+function placePlayer(x, z, y) { player.x = x; player.z = z; const ch = CH(), wy = waterY(), gh = heightAt(x, z); player.under = !!LV.env.sea; player.y = y !== undefined ? y : LV.env.sea ? gh + 1.2 : Math.max(gh, wy - (ch.draft || 0)); player.vy = 0; player.air = false; cam.snap = true; }
 let edgeT = 0;
 const nearBox = (b, p, pr) => p.x > b.x0 - pr - .15 && p.x < b.x1 + pr + .15 && p.z > b.z0 - pr - .15 && p.z < b.z1 + pr + .15;
 /* ride({ at(dt, t) -> [x, y, z, yaw] | null, anim, swim, air, leave, onEnd(finished) }): be carried along by a lift, a chute, a log. Jump hops off unless leave is false. */
@@ -498,7 +498,7 @@ function updatePlayer(dt, t) {
   /* burrowers: down to go under, up to come back */
   if (ch.burrow && !P) { if (!player.burrow && IN.dn && player.mode === 'land' && !player.air && canB(player.x, player.z)) { player.burrow = true; sfx.dig(); burst(player.x, player.y + .2, player.z, 7, LV.env.moundCol || 0xffffff, .3); } else if (player.burrow && IN.jump) { player.burrow = false; IN.jump = false; sfx.dig(); burst(player.x, player.y + .2, player.z, 7, LV.env.moundCol || 0xffffff, .3); } }
   IN.dn = false;
-  const gh = heightAt(player.x, player.z), surf = wy - ch.draft, deep = sea || gh < surf - .02;
+  const gh = heightAt(player.x, player.z), surf = wy - (ch.draft || 0), deep = sea || gh < surf - .02;
   let mode = 'land'; if (sea) mode = 'dive'; else if (player.flying) mode = 'fly'; else if (deep && player.y <= surf + .1 && !(player.air && player.vy > 0)) { if (ch.fish) player.under = true; mode = ch.dive && player.under ? 'dive' : 'float'; }
   if (mode !== 'dive') player.under = false; if (mode !== 'land') { player.burrow = false; player.wall = null; }
   if (mode !== player.mode) { if (player.mode === 'land' && mode === 'float' && started) { sfx.splash(); burst(player.x, wy, player.z, 6, 0xeaffff, .3); } player.mode = mode; }
@@ -618,7 +618,7 @@ function op(o) { if (!applyOp(o)) return; onOp(o, true); Net.sendOp(o); }
 function remoteOp(o, by) { if (!applyOp(o)) return; onOp(o, false, by); }
 function onOp(o, local, by) {
   if (!started) return; syncWorld(); if (o.t === 'h' || o.t === 'c') return;
-  if (o.t === 's' && o.k === 'st') { setMood(LV.moodFor ? LV.moodFor() : Object.keys(LV.moods)[0]); if (LV.onStage) LV.onStage(o.v, local); }
+  if (LV.moodFor) setMood(LV.moodFor()); if (o.t === 's' && o.k === 'st' && LV.onStage) LV.onStage(o.v, local);
   if (o.t === 'f' && o.k === 'done') { PREF.done = PREF.done || {}; PREF.done[LV.id] = 1; savePrefs(); setTimeout(() => toast('That’s the story. Keep exploring, or tap the <b>menu</b> (top right) to play it as someone else or try another one.', 12000), 9000); }
   if (LV.onOp) LV.onOp(o, local, by);
   if (!local) { const who = `<b>${esc(by || 'Someone')}</b>`; let m = null;
@@ -647,7 +647,7 @@ function updateNPCs(dt, t) {
   for (const id in NPCS) { const n = NPCS[id], g = n.g; if (!g.visible) continue; const st = n.st; st.speed = 0;
     if (n.follow) { const q = n.follow === Net.id && !SPEC ? player : AV.get(n.follow); if (q && (q === player || q.seen)) { const c = LV.chars[n.pal], dx = q.x - g.position.x, dz = q.z - g.position.z, d = Math.hypot(dx, dz), ty = n.o.swim ? q.y + .2 : undefined; n.sp = Math.max(c.speed, n.o.swim ? (c.diveSp || 0) : 0) * (d > 9 ? 1.3 : .95);
         if (d > 36 || (n.stuck || 0) > 1.6) { n.stuck = 0; n.goto = null; npcMove(n, q.x - Math.sin(q.yaw || 0) * 1.6, q.z - Math.cos(q.yaw || 0) * 1.6, n.o.swim ? q.y : n.o.float ? Math.max(heightAt(q.x, q.z), waterY(q.x, q.z) - n.o.float) : undefined); } else if (d > 3.2) n.goto = [q.x - dx / d * 2.3, q.z - dz / d * 2.3, ty]; else if (d < 2.5) { n.goto = null; n.stuck = 0; } } }
-    if (n.goto) { const [tx, tz, ty] = n.goto, dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz); if (d < .25) { n.goto = null; if (n.onArrive) { const f = n.onArrive; n.onArrive = null; f(); } } else { const stp = Math.min(d, n.sp * dt), nx = g.position.x + dx / d * stp, nz = g.position.z + dz / d * stp, gy = n.o.swim || ty !== undefined ? (ty === undefined ? g.position.y : g.position.y + (ty - g.position.y) * Math.min(1, dt * 2)) : n.o.float ? Math.max(floorAt(nx, nz, g.position.y + .6, n.pal), waterY(nx, nz) - n.o.float) : n.pal ? floorAt(nx, nz, g.position.y + .6, n.pal) : heightAt(nx, nz); if (n.pal) { const tp = { x: nx, z: nz, y: gy }; collide(tp, .4); n.stuck = Math.hypot(tp.x - g.position.x, tp.z - g.position.z) < stp * .4 ? (n.stuck || 0) + dt : 0; if (n.stuck > 2 && !n.follow) { n.stuck = 0; npcMove(n, tx, tz, ty !== undefined ? ty : n.o.float ? Math.max(heightAt(tx, tz), waterY(tx, tz) - n.o.float) : floorAt(tx, tz, 1e9, n.pal)); } else npcMove(n, tp.x, tp.z, gy); } else npcMove(n, nx, nz, gy); g.rotation.y += angDiff(Math.atan2(dx, dz), g.rotation.y) * Math.min(1, dt * 7); st.speed = n.sp; } }
+    if (n.goto) { const [tx, tz, ty] = n.goto, dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz); if (d < .25) { n.goto = null; if (n.onArrive) { const f = n.onArrive; n.onArrive = null; f(); } } else { const stp = Math.min(d, n.sp * dt), nx = g.position.x + dx / d * stp, nz = g.position.z + dz / d * stp, gy = n.o.swim || ty !== undefined ? (ty === undefined ? g.position.y : g.position.y + (ty - g.position.y) * Math.min(1, dt * 2)) : n.o.float ? Math.max(floorAt(nx, nz, g.position.y + .6, n.pal), waterY(nx, nz) - n.o.float) : n.pal ? floorAt(nx, nz, g.position.y + .6, n.pal) : heightAt(nx, nz); if (n.pal) { const tp = { x: nx, z: nz, y: gy }; collide(tp, .4, false, n.pal); n.stuck = Math.hypot(tp.x - g.position.x, tp.z - g.position.z) < stp * .4 ? (n.stuck || 0) + dt : 0; if (n.stuck > 2 && !n.follow) { n.stuck = 0; npcMove(n, tx, tz, ty !== undefined ? ty : n.o.float ? Math.max(heightAt(tx, tz), waterY(tx, tz) - n.o.float) : floorAt(tx, tz, 1e9, n.pal)); } else npcMove(n, tp.x, tp.z, gy); } else npcMove(n, nx, nz, gy); g.rotation.y += angDiff(Math.atan2(dx, dz), g.rotation.y) * Math.min(1, dt * 7); st.speed = n.sp; } }
     else if (n.path) { n.wait = (n.wait || 0) - dt; if (n.wait <= 0) { n.pi = ((n.pi || 0) + 1) % n.path.length; n.goto = n.path[n.pi]; n.wait = n.path[n.pi][3] || rr(1.5, 4); } }
     const dx = player.x - g.position.x, dz = player.z - g.position.z, d = Math.hypot(dx, dz, (player.y - g.position.y) * .6);
     st.look = d < 7 && n.o.turn !== false ? clamp(angDiff(Math.atan2(dx, dz), g.rotation.y), -1.1, 1.1) : 0; st.talk = speaking(n.o.voice || id.replace('pal_', '')) ? 1 : 0; st.swim = !!n.o.float && heightAt(g.position.x, g.position.z) < waterY(g.position.x, g.position.z) - n.o.float - .02; st.dive = !!n.o.swim; st.off = 1; if (n.tick) n.tick(dt, t, st, d);
@@ -720,7 +720,7 @@ function saveGame() { if (!started || SPEC || !S) return; if (Net.on && !Net.isH
 function goFull() { try { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !document.fullscreenElement && !document.webkitFullscreenElement && matchMedia('(pointer: coarse)').matches) { const p = f.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => { }); } } catch (e) { } }
 function beginGame(o) { /* o: { S, char, x, y, z, spec, isNew } */
   goFull(); audioUnlock(); S = o.S; S.c = S.c || {}; MY.hold = null; for (const k in S.c) if (S.c[k] === '@' + Net.id) MY.hold = k; R = LV.rand ? LV.rand(S.seed) : {}; SPEC = !!o.spec; MY.char = o.char || MY.char; for (const id in STN) STN[id].mine = false;
-  $('#title').classList.add('hide'); closeSheet(true); makePlayer(MY.char); const sp = LV.env.spawn(Net.on ? Net.index() : 0); if (o.x === undefined) placePlayer(sp[0], sp[1], sp[2]); else placePlayer(o.x, o.z, o.y); cam.yaw = LV.env.camYaw || .5; cam.pitch = .24; setMood(LV.moodFor ? LV.moodFor() : Object.keys(LV.moods)[0], true); started = true; startT = performance.now() / 1000; syncWorld();
+  $('#title').classList.add('hide'); closeSheet(true); makePlayer(MY.char); const sp = LV.env.spawn(Net.on ? Net.index() : 0); if (o.x === undefined) placePlayer(sp[0], sp[1], sp[2]); else placePlayer(o.x, o.z, o.y); cam.yaw = LV.env.camYaw === undefined ? .5 : LV.env.camYaw; cam.pitch = .24; setMood(LV.moodFor ? LV.moodFor() : Object.keys(LV.moods)[0], true); started = true; startT = performance.now() / 1000; syncWorld();
   document.body.classList.toggle('spec', SPEC); const se = CH().sense; $('#btnSniff').innerHTML = se.icon || SENSE_ICON; $('#btnSniff').setAttribute('aria-label', se.name);
   netChip(); if (o.isNew && !SPEC) showCards(LV.cards.intro, () => { toast(`You are <b>${CH().name}</b>, ${CH().role.toLowerCase()}. Tap the round button to <b>${se.name.toLowerCase()}</b>.`, 8000); if (CH().tip) toast(CH().tip, 9000); if (LV.onBegin) LV.onBegin(); }); else { $('#hud').classList.remove('hide'); } saveGame(); }
 function resetToTitle() { saveGame(); Net.close(); location.href = location.pathname + '?lv=' + LV.id; }
@@ -734,7 +734,7 @@ function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.05, (now 
   updateNPCs(dt, t); updateCam(dt); tickMood(dt); applyEnv(dt, t); for (const f of WORLD.anim) f(dt, t); tickFx(dt, t); dlgTick(dt); tickBubble(dt); renderFrame(); }
 function boot() {
   for (const k of LV.order) WHO[k] = { name: LV.chars[k].name, pitch: LV.chars[k].pitch }; Object.assign(WHO, LV.who || {}); document.title = `${LV.title} · Understory`;
-  S = freshState(7); R = LV.rand ? LV.rand(S.seed) : {}; MY.char = LV.order[0]; initRenderer(); initFx(); LV.build(); if (LV.env.tracks) WORLD.prints = tracks(LV.env.tracks.n || 260, LV.env.tracks.col || 0x7f93b4, LV.env.tracks.op); setMood(Object.keys(LV.moods)[0], true); makePlayer(MY.char); const sp = LV.env.spawn(0); placePlayer(sp[0], sp[1], sp[2]); player.mode = LV.env.sea ? 'dive' : 'land'; cam.yaw = (LV.env.camYaw || .5) - .5; started = true; syncWorld(); started = false; initInput(); initTitle();
+  S = freshState(7); R = LV.rand ? LV.rand(S.seed) : {}; MY.char = LV.order[0]; initRenderer(); initFx(); LV.build(); if (LV.env.tracks) WORLD.prints = tracks(LV.env.tracks.n || 260, LV.env.tracks.col || 0x7f93b4, LV.env.tracks.op); setMood(Object.keys(LV.moods)[0], true); makePlayer(MY.char); const sp = LV.env.spawn(0); placePlayer(sp[0], sp[1], sp[2]); player.mode = LV.env.sea ? 'dive' : 'land'; cam.yaw = (LV.env.camYaw === undefined ? .5 : LV.env.camYaw) - .5; started = true; syncWorld(); started = false; initInput(); initTitle();
   addEventListener('visibilitychange', () => { if (document.hidden && started) saveGame(); }); window.ready = 1; requestAnimationFrame(loop);
   const j = QS.get('join'); if (j) openTogether(j);
 }

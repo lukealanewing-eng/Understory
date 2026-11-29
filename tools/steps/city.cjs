@@ -68,6 +68,6 @@ module.exports = (ch) => {
   s.push(...drain, { expect: "S.lead===0&&S.peel==='s2'" }, sim(200), ch === 'spider' ? 'an4a' : 'glass', ...drain, { expect: "flag('ln4')" }, { shot: 'bridge' }, 'npc_dot');
   if (ch === 'pigeon') s.push({ expect: 'S.lead===1' }, { js: "placePlayer(0,-4,20); player.flying=true; 1" }, sim(60), { shot: 'lead' }, { js: "placePlayer(1,20,3); 1" }, sim(260));
   s.push({ wait: 2500 }, { js: '__drain()' }, { wait: 1500 }, { js: '__drain()' }, { wait: 1500 }, { js: '__drain()' }, { wait: 1500 }, { js: '__drain()' }, { wait: 1500 }, { js: '__drain()' }, { wait: 1500 },
-    { expect: "flag('home')&&flag('done')&&S.st===4" }, 'loft', 'empty', { wait: 2500 }, { shot: 'end' }, { expect: `S.disc.length>=${ch === 'rat' ? 6 : 6}` });
+    { expect: "flag('home')&&flag('done')&&S.st===4" }, 'loft', 'empty', { wait: 2500 }, { shot: 'end' }, { expect: 'S.disc.length>=6' });
   return s;
 };
