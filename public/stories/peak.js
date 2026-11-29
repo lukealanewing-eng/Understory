@@ -53,7 +53,6 @@
   const snowy = (x, z) => creekD(x, z) > 3 && dTo(x, z, BENCH) > 4.6 && dTo(x, z, HOLLOW) > 5.5;
 
   /* ---------------- the cast ---------------- */
-  const prop = (c) => { c.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return c; };
   function mkPika(o) {
     o = o || {}; const c = C.quad({ h: .66, L: .3, R: .23, leg: .09, legR: .055, head: .265, coat: o.coat || 0xb48e62, belly: 0xecdcbc, bib: 0xecdcbc, muzzle: 0xf4e8d0, sock: 0xdcc6a0, nose: 0x4a3028, ear: 'round', earS: 1.3, earOut: o.ear || 0x9c7a50, earIn: 0xf2b8a8, tail: 'stub', tailTip: o.coat || 0xb48e62, eye: .074, snout: .1, stride: .9, gait: 1.7, sit: 1 });
     if (!o.plain) { const sprig = C.grp(.05, -.12, .3, C.limb(C.mat(0x7f9c48), .011, .2, 0, 0, 0, 0, 0, 1.25), C.ball(C.mat(0xf2cf4a), .2, .07, 0, .04), C.ball(C.mat(0xfff6dc), .15, .09, .03, .028), C.ball(C.mat(0x8fb050), .1, .06, -.02, .05, .02, .03)); c.head.add(sprig); c.sprig = sprig; const base = c.anim; c.anim = (dt, t, st) => { base(dt, t, st); sprig.rotation.z = Math.sin(t * 14) * .12 * (st.talk || 0) + c.fl * .3; sprig.rotation.x = c.actT * -.6; }; }
@@ -113,8 +112,7 @@
   }
 
   /* ---------------- the script ---------------- */
-  let ball, gunHead, gunBeam, pileM, treadT, trailT, catG, catLamp, banner, tapeM, creekM, baleM, chairs, liftT = 0, hayM, camPost, camLed, snowLump, dana, gulo, judge, zT = 0, puffT = 0, lateT = 0, flashEl = null, boneM, bitten = false, flashed = false, photoURL = null, camWas = null, gallery = [];
-  const who3 = { pika: 'Thistle', ermine: 'Slip', goat: 'Bartleby' };
+  let ball, gunHead, gunBeam, pileM, treadT, trailT, catG, catLamp, banner, tapeM, creekM, baleM, chairs, liftT = 0, hayM, camPost, camLed, snowLump, dana, gulo, judge, zT = 0, puffT = 0, lateT = 0, edT = 6, flashEl = null, boneM, bitten = false, flashed = false, photoURL = null, camWas = null, gallery = [];
   const D = {};
   D.intro = () => [
     N("The Moot meets at the Bench: a flat rock the glacier put down and never came back for. Every animal on Marmot Ridge that isn't asleep is here. Several that are asleep are here too."),
@@ -577,6 +575,7 @@
       if (catG) { const c = catNow(), y = heightAt(c[0], c[1]), night = S.st === 3; catG.position.set(c[0], y + (night ? Math.sin(t * 31) * .012 : 0), c[1]); catG.rotation.y = c[2]; catG.lights.forEach(l => l.material.color.setHex(night ? 0xfff2c0 : 0x77756a)); catG.beams.forEach(b => b.visible = night);
         if (catLamp) { catLamp.position.set(c[0] + Math.sin(c[2]) * 7, y + 2.6, c[1] + Math.cos(c[2]) * 7); catLamp.userData.i = night ? 11 : 0; } catG.op.anim(dt, t, { speed: 0, hold: night ? 2 : 0 }); catG.thermos.visible = !night; catG.col.on = !night;
         /* the headlight fan is a flat sheet on a hillside: tilt it with the slope (in build) and lift it clear of the bumps */
+        if (night && started && !paused() && dTo(player.x, player.z, c) < 17) { edT -= dt; if (edT <= 0) { edT = rr(12, 20); bubble(pick(["...copy, base. Grooming Marmot Bench.", "...no, creek's fine. Probably. Somebody'd say.", "...Kyle. If you touched my thermos, Kyle.", "...hundred percent coverage, they said. Hundred percent of my night."]), catG, 4200); } }
         if (night) { const a = catG.w.at(), y0 = heightAt(a[0], a[2]); let off = 0; for (const da of [-.36, 0, .36]) for (const d of [3, 7, 11, 14]) { const px = a[0] + Math.sin(a[3] + da) * d, pz = a[2] + Math.cos(a[3] + da) * d; off = Math.max(off, heightAt(px, pz) - (y0 - (pz - a[2]) * .151)); } catG.w.flat = y0 + off; } }
       if (judge) { judge.wake = Math.max(0, (judge.wake || 0) - dt); if (judge.c.doze > .7 && dTo(player.x, player.z, BENCH) < 30) { zT -= dt; if (zT <= 0) { zT = 1.6; const p = judge.g.position; puff(p.x + .25, p.y + 1.15, p.z + .35, .22, .55, .1, 1.9, 0xdfe8ff, .24); } } }
       for (const q of gallery) { q.st.talk = 0; q.st.look = Math.sin(t * .4 + q.ph) * .5; q.c.anim(dt, t + q.ph, q.st); }
@@ -706,7 +705,7 @@
         ix({ id: 'logAsk', at: [GATE[0], GATE[1] + .6], r: 3.2, label: 'The fence', when: () => S.st === 3 && !has('log') && !inPump(player.x, player.z), act: () => { if (canUse('burrow')) return toast('Chain-link, and wire along the top. But it only goes down as far as the frost. <b>Tap the down arrow</b> to go under the snow, and jump to come up inside.', 9000);
           needs('burrow', () => say(D.log), { call: "Chain-link, and wire along the top. But it only goes down as far as the frost.", npc: [N("You look at the fence. The fence looks finished. Slip looks at the bottom of the fence, says 'oh, lovely,' and is gone. A minute later a clipboard rattles on the far side.")] }); } }); }
       /* the night groomer, on its round */
-      { catG = mkCat(); scene.add(catG); catG.beams = []; for (const s of [-1, 1]) { const b = beam(0, 0, 0, .2, 2.6, 15, 0xfff0c0, .5, -Math.PI / 2 + .2, 0); catG.add(b); b.position.set(s * .8, 2.95, 1.4); catG.beams.push(b); }
+      { catG = mkCat(); catG.userData.h = 3.9; scene.add(catG); catG.beams = []; for (const s of [-1, 1]) { const b = beam(0, 0, 0, .2, 2.6, 15, 0xfff0c0, .5, -Math.PI / 2 + .2, 0); catG.add(b); b.position.set(s * .8, 2.95, 1.4); catG.beams.push(b); }
         catG.thermos = group(mesh(cyl, 0x9aa4a8, 0, .2, 0, .09, .4, .09), mesh(cyl, 0xc8402c, 0, .43, 0, .095, .08, .095)); catG.thermos.position.set(1.55, 1.03, .9); catG.add(catG.thermos); catLamp = lamp(0, 0, 0, 0xfff0c0, 0, 24);
         const w = watcher({ at: () => { const c = catNow(); return [c[0] + Math.sin(c[2]) * 2.8, heightAt(c[0], c[1]), c[1] + Math.cos(c[2]) * 2.8, c[2]]; }, range: 14, fov: .5, rate: 1.25, dy: 7, when: () => S.st === 3,
           caught: () => fade(() => placePlayer(13.5, 12.5), () => say([N("The snowcat stops. A window slides open."), L('ed', pick(["Whoa. Hey, little guy. Go on. Shoo. Road's not for you.", "Huh. Thought I saw... nah. Go on, buddy. Git.", "You again? I'm working here. Go on. Go be nature somewhere."])), ME({ pika: "I have been SHOOED. I object to being shooed.", ermine: "My fault! I was above ground, like an amateur.", goat: "He called me 'buddy.' I would prefer not to be buddy." })])) });

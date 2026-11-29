@@ -6,7 +6,7 @@ Live at https://unrivaled-speculoos-314f1b.netlify.app (Netlify project `unrival
 ## Layout
 - `public/index.html` — the original game (Hollow Creek, three chapters): CSS, HTML and one large script.
   Some lines are very long; edit with targeted replacements, never by rewriting the file wholesale.
-- `public/stories.html` — "Field Notes", the anthology levels, on their own engine. `?lv=pond|rig|links`
+- `public/stories.html` — "Field Notes", the anthology levels, on their own engine. `?lv=pond|rig|links|city|peak|dam`
   picks the level; only that level's script is loaded.
   - `public/stories/engine.js` — renderer (shadows, bloom/grade pass, caustics, depth-aware water), movement
     (land / float / dive), dialogue, journal, NPCs, tag-along partners, stations, saves, netcode.
@@ -44,6 +44,8 @@ Opening index.html as a file uses the production relay.
   host/join through the relay.
 - Nov 26: added Field Notes (stories.html: Still Water, Pressure, Out of Bounds) and a graphics pass on the
   original (critter-kit cast, shadow-casting sun, bloom).
+- Nov 29: three more Field Notes (Flyway, Cold Case, The Run) and the engine features they use: flight,
+  climbing, burrowing, currents, rides, carrying, pushing, watchers, orders for tag-alongs. Added `tools/`.
 
 ## Testing without a GPU
 Headless Chromium works with `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. It renders
@@ -54,4 +56,5 @@ Serve `public/` on port 8123 first (`cd public && python3 -m http.server 8123`),
 - `node tools/story.cjs <lv> <char> tools/steps/<lv>.cjs` — scripted playthrough of a level as one character;
   every level should finish (`flag('done')`, errors=0) as each of its three characters.
 - `node tools/shot.cjs <url> <out.png> "<js>"` — a screenshot after running some JS in the page.
+- `node tools/mp.cjs <lv> <hostChar>,<clientChar>` — two tabs over `?bc=1`: join, avatars, tag-alongs, one shared op.
 (`tools/` scripts are `.cjs` because package.json is `"type": "module"`.)
